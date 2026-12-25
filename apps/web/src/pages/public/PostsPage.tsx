@@ -17,7 +17,7 @@ export function PostsPage() {
         
         {/* Feed Header */}
         <div className="mb-6 flex items-center justify-between">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Recent Updates</h1>
+          <h1 className="font-display text-2xl font-extrabold tracking-tight text-school-ink">Recent Updates</h1>
         </div>
         
         {/* Feed Container */}
@@ -29,7 +29,7 @@ export function PostsPage() {
               <div className="flex items-center justify-between p-4">
                 <div className="flex items-center gap-3">
                   <Avatar className="h-10 w-10 border border-slate-100 shadow-sm">
-                    <AvatarFallback className="bg-blue-600 text-white font-medium">
+                    <AvatarFallback className="bg-school-red text-white font-medium">
                       {post.authorName.charAt(0).toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
@@ -65,16 +65,16 @@ export function PostsPage() {
               {/* Social Action Bar (Visual Only) */}
               <div className="border-t border-slate-100 px-4 py-2 flex items-center justify-between text-slate-500">
                 <div className="flex gap-4">
-                  <button className="flex items-center gap-1.5 text-sm font-medium hover:text-blue-600 transition-colors">
+                  <button className="flex items-center gap-1.5 text-sm font-medium hover:text-school-red transition-colors">
                     <Heart size={18} />
                     <span>Like</span>
                   </button>
-                  <button className="flex items-center gap-1.5 text-sm font-medium hover:text-blue-600 transition-colors">
+                  <button className="flex items-center gap-1.5 text-sm font-medium hover:text-school-red transition-colors">
                     <MessageCircle size={18} />
                     <span>Comment</span>
                   </button>
                 </div>
-                <button className="flex items-center gap-1.5 text-sm font-medium hover:text-blue-600 transition-colors">
+                <button className="flex items-center gap-1.5 text-sm font-medium hover:text-school-red transition-colors">
                   <Share2 size={18} />
                   <span>Share</span>
                 </button>
@@ -111,7 +111,7 @@ function MemoryChallengePost({ post }: { post: any }) {
   return (
     <div>
       <div className="px-4 pb-3 text-sm text-slate-800">
-        <span className="font-semibold text-blue-600 mr-2">#MemoryChallenge</span>
+        <span className="font-semibold text-school-red mr-2">#MemoryChallenge</span>
         {post.questionText}
       </div>
       
@@ -133,12 +133,12 @@ function MemoryChallengePost({ post }: { post: any }) {
                 <div className="flex gap-2 w-full">
                   <Input 
                     placeholder="Type your guess..." 
-                    className="bg-white/90 border-0 placeholder:text-slate-500 text-slate-900 focus-visible:ring-2 focus-visible:ring-blue-500 font-medium"
+                    className="bg-white/90 border-0 placeholder:text-slate-500 text-slate-900 focus-visible:ring-2 focus-visible:ring-school-red font-medium"
                     value={guess} 
                     onChange={e => setGuess(e.target.value)} 
                     onKeyDown={e => e.key === 'Enter' && handleGuess()}
                   />
-                  <Button onClick={handleGuess} className="bg-blue-600 hover:bg-blue-700 text-white font-semibold">Guess</Button>
+                  <Button onClick={handleGuess} className="bg-school-red hover:bg-school-red-dark text-white font-semibold">Guess</Button>
                 </div>
               )}
             </div>
@@ -155,7 +155,7 @@ function MemoryChallengePost({ post }: { post: any }) {
                  </div>
                  <div className="w-1/2 relative group border-l border-white">
                    <img src={post.currentPhotoUrl} alt="Now" className="w-full h-auto object-cover max-h-[400px]" />
-                   <div className="absolute bottom-2 left-2 bg-blue-600 text-white text-[10px] font-bold px-2 py-1 rounded uppercase tracking-wider">Now</div>
+                   <div className="absolute bottom-2 left-2 bg-school-red text-white text-[10px] font-bold px-2 py-1 rounded uppercase tracking-wider">Now</div>
                  </div>
                </div>
             ) : (

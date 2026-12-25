@@ -20,17 +20,17 @@ export function BlogPostPage() {
   const more = posts.filter((p) => p.slug !== post.slug).slice(0, 3);
 
   return (
-    <div className="bg-[#f7f4ee] text-stone-900">
+    <div className="bg-school-cream text-stone-900">
       <article className="mx-auto max-w-3xl px-4 pb-8 pt-12 sm:px-6">
         <Link
           to="/blog"
-          className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-stone-500 hover:text-[#1A2B3C]"
+          className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-stone-500 hover:text-school-ink"
         >
           <ArrowLeft size={14} />
           {t('blog.allNotices')}
         </Link>
-        <p className="mt-8 text-xs font-semibold uppercase tracking-[0.22em] text-red-600">{t(`blog.${post.category}`)}</p>
-        <h1 className="mt-3 text-4xl font-bold uppercase leading-tight sm:text-5xl">{post.title}</h1>
+        <p className="mt-8 text-xs font-semibold uppercase tracking-[0.22em] text-school-red">{t(`blog.${post.category}`)}</p>
+        <h1 className="mt-3 font-display text-4xl font-extrabold leading-tight sm:text-5xl">{post.title}</h1>
         <p className="mt-4 text-sm text-stone-500">
           {date(post.date)} · {post.author}
         </p>
@@ -50,8 +50,8 @@ export function BlogPostPage() {
         <div className="mt-6 grid gap-4 md:grid-cols-3">
           {more.map((item) => (
             <Link key={item.slug} to={`/blog/${item.slug}`} className="rounded-2xl bg-white p-5 ring-1 ring-stone-200/80">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-red-600">{t(`blog.${item.category}`)}</p>
-              <h2 className="mt-2 font-bold uppercase text-[#1A2B3C]">{item.title}</h2>
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-school-red">{t(`blog.${item.category}`)}</p>
+              <h2 className="mt-2 font-bold uppercase text-school-ink">{item.title}</h2>
               <p className="mt-2 text-sm text-stone-500">{date(item.date)}</p>
             </Link>
           ))}

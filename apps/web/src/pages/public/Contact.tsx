@@ -46,8 +46,8 @@ export function ContactPage() {
   return (
     <div className="min-h-screen bg-white">
       <div className="mx-auto max-w-lg px-4 py-20 sm:px-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-teal-800">{t('contact.eyebrow')}</p>
-        <h1 className="mt-3 font-serif text-4xl text-stone-900">{t('contact.title')}</h1>
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-school-red">{t('contact.eyebrow')}</p>
+        <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight text-school-ink">{t('contact.title')}</h1>
         <p className="mt-3 text-sm text-stone-500">
           {site.phone} · {hours(site.hours)} · {site.addressLine}
         </p>
@@ -95,11 +95,11 @@ export function ContactPage() {
                 className="mt-1.5 w-full rounded-lg border border-stone-200 px-3 py-2"
               />
             </label>
-            {error ? <p className="text-sm text-red-600">{error}</p> : null}
+            {error ? <p className="text-sm text-school-red">{error}</p> : null}
             <button
               type="submit"
               disabled={busy}
-              className="rounded-full bg-teal-800 px-5 py-2.5 text-sm font-medium text-white disabled:opacity-60"
+              className="rounded-full bg-school-red px-5 py-2.5 text-sm font-medium text-white disabled:opacity-60"
             >
               {busy ? t('contact.sending') : t('common.send')}
             </button>

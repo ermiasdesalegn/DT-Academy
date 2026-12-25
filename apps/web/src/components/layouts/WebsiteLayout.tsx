@@ -57,7 +57,7 @@ export function WebsiteLayout() {
         className={
             isPortal
             ? 'sticky top-0 z-40 border-b border-slate-200/80 bg-white text-slate-800'
-            : 'sticky top-0 z-40 border-b border-white/10 bg-[#1A2B3C]/95 text-white backdrop-blur-md'
+            : 'sticky top-0 z-40 border-b border-white/10 bg-school-ink/95 text-white backdrop-blur-md'
         }
       >
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
@@ -65,8 +65,8 @@ export function WebsiteLayout() {
             <span
               className={
                 isPortal
-                  ? 'flex h-8 w-8 items-center justify-center rounded-md bg-teal-800 text-white'
-                  : 'flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#1A2B3C]'
+                  ? 'flex h-8 w-8 items-center justify-center rounded-md bg-school-ink text-white'
+                  : 'flex h-9 w-9 items-center justify-center rounded-full bg-white text-school-ink'
               }
             >
               <GraduationCap size={18} />
@@ -77,7 +77,7 @@ export function WebsiteLayout() {
             className={
               isPortal
                 ? 'hidden items-center gap-6 text-sm font-medium text-stone-500 lg:flex'
-                : 'hidden items-center gap-6 text-xs font-semibold uppercase tracking-wide text-white/80 lg:flex'
+                : 'hidden items-center gap-6 text-[15px] font-semibold text-white/80 lg:flex'
             }
           >
             {headerNav.map((item) => (
@@ -111,7 +111,7 @@ export function WebsiteLayout() {
                     <Bell size={18} />
                   </button>
                 ) : (
-                  <Link to={homePath(user.role)} className="text-xs font-semibold uppercase tracking-wide text-white/90 hover:text-white">
+                  <Link to={homePath(user.role)} className="text-sm font-semibold text-white/90 hover:text-white">
                     {t('common.dashboard')}
                   </Link>
                 )}
@@ -121,7 +121,7 @@ export function WebsiteLayout() {
                     className={
                       isPortal
                         ? 'flex items-center gap-2 rounded-full py-0.5 pl-0.5 pr-2 hover:bg-white'
-                        : 'rounded-full ring-offset-2 ring-offset-[#1A2B3C] focus:outline-none focus:ring-2 focus:ring-white/50'
+                        : 'rounded-full ring-offset-2 ring-offset-school-ink focus:outline-none focus:ring-2 focus:ring-white/50'
                     }
                     aria-expanded={profileOpen}
                     aria-haspopup="menu"
@@ -129,7 +129,7 @@ export function WebsiteLayout() {
                     onClick={() => setProfileOpen((open) => !open)}
                   >
                     <Avatar className="h-8 w-8">
-                      <AvatarFallback className={isPortal ? 'bg-stone-200 text-[10px] font-semibold text-stone-700' : 'bg-teal-700 text-[10px] text-white'}>
+                      <AvatarFallback className={isPortal ? 'bg-stone-200 text-[10px] font-semibold text-stone-700' : 'bg-school-ink text-[10px] text-white'}>
                         {initials || 'U'}
                       </AvatarFallback>
                     </Avatar>
@@ -165,7 +165,7 @@ export function WebsiteLayout() {
             ) : (
               <Link
                 to="/login"
-                className="rounded-full bg-white px-4 py-2 text-xs font-semibold uppercase tracking-wide text-[#1A2B3C] hover:bg-stone-100"
+                className="rounded-full bg-white px-5 py-2 text-sm font-bold text-school-ink hover:bg-stone-100"
               >
                 {t('common.signIn')}
               </Link>
@@ -182,8 +182,8 @@ export function WebsiteLayout() {
               end={item.end}
               className={({ isActive }) =>
                 isPortal
-                  ? `shrink-0 rounded-full px-3 py-1 text-[11px] font-semibold ${isActive ? 'bg-[#1A2B3C] text-white' : 'text-stone-600'}`
-                  : `shrink-0 rounded-full px-3 py-1 text-[11px] font-semibold uppercase ${isActive ? 'bg-white text-[#1A2B3C]' : 'text-white/80'}`
+                  ? `shrink-0 rounded-full px-3 py-1 text-[11px] font-semibold ${isActive ? 'bg-school-ink text-white' : 'text-stone-600'}`
+                  : `shrink-0 rounded-full px-3 py-1.5 text-sm font-semibold ${isActive ? 'bg-white text-school-ink' : 'text-white/80'}`
               }
             >
               {t(item.labelKey)}
@@ -195,11 +195,11 @@ export function WebsiteLayout() {
         <Outlet />
       </main>
       {isPortal ? null : (
-      <footer className="bg-[#1A2B3C] text-white">
+      <footer className="bg-school-ink text-white">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 lg:grid-cols-4">
           <div>
             <Link to="/" className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#1A2B3C]">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-school-ink">
                 <GraduationCap size={18} />
               </span>
               <span className="font-semibold tracking-tight">DT-Academy</span>
@@ -207,7 +207,7 @@ export function WebsiteLayout() {
             <p className="mt-4 text-sm leading-relaxed text-white/60">{site.footerBlurb}</p>
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-red-400">{t('footer.explore')}</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-school-red-light">{t('footer.explore')}</p>
             <ul className="mt-4 space-y-2 text-sm text-white/70">
               {PUBLIC_NAV.map((item) => (
                 <li key={item.to}>
@@ -219,7 +219,7 @@ export function WebsiteLayout() {
             </ul>
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-red-400">{t('footer.admissions')}</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-school-red-light">{t('footer.admissions')}</p>
             <ul className="mt-4 space-y-2 text-sm text-white/70">
               <li>
                 <Link to="/admissions" className="hover:text-white">
@@ -239,18 +239,18 @@ export function WebsiteLayout() {
             </ul>
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-red-400">{t('footer.visit')}</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-school-red-light">{t('footer.visit')}</p>
             <ul className="mt-4 space-y-3 text-sm text-white/70">
               <li className="flex gap-2">
-                <MapPin size={16} className="mt-0.5 shrink-0 text-red-400" />
+                <MapPin size={16} className="mt-0.5 shrink-0 text-school-red-light" />
                 {site.addressLine}
               </li>
               <li className="flex gap-2">
-                <Phone size={16} className="mt-0.5 shrink-0 text-red-400" />
+                <Phone size={16} className="mt-0.5 shrink-0 text-school-red-light" />
                 {site.phone}
               </li>
               <li className="flex gap-2">
-                <Clock size={16} className="mt-0.5 shrink-0 text-red-400" />
+                <Clock size={16} className="mt-0.5 shrink-0 text-school-red-light" />
                 {hours(site.hours)}
               </li>
             </ul>

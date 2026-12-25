@@ -56,8 +56,8 @@ export function AdmissionsPage() {
   return (
     <div className="min-h-screen bg-white">
       <div className="mx-auto max-w-3xl px-4 py-20 sm:px-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-blue-600">{t('admissions.eyebrow')}</p>
-        <h1 className="mt-3 text-4xl font-bold tracking-tight text-slate-900">{t('admissions.title')}</h1>
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-school-red">{t('admissions.eyebrow')}</p>
+        <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight text-school-ink">{t('admissions.title')}</h1>
         <ol className="mt-8 list-decimal space-y-4 pl-5 text-stone-600">
           <li>{t('admissions.s1')}</li>
           <li>{t('admissions.s2')}</li>
@@ -65,7 +65,7 @@ export function AdmissionsPage() {
           <li>{t('admissions.s4')}</li>
         </ol>
 
-        <h2 className="mt-12 font-serif text-2xl text-stone-900">{t('admissions.formTitle')}</h2>
+        <h2 className="mt-12 font-display text-2xl font-bold text-school-ink">{t('admissions.formTitle')}</h2>
         <p className="mt-3 text-base leading-relaxed text-stone-600">{t('admissions.formHint')}</p>
 
         {sent ? (
@@ -150,22 +150,22 @@ export function AdmissionsPage() {
                 className="mt-1.5 w-full rounded-lg border border-stone-200 px-3 py-2"
               />
             </label>
-            {error ? <p className="text-sm text-red-600">{error}</p> : null}
+            {error ? <p className="text-sm text-school-red">{error}</p> : null}
             <button
               type="submit"
               disabled={busy}
-              className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+              className="rounded-lg bg-school-red px-5 py-2.5 text-sm font-semibold text-white hover:bg-school-red-dark disabled:opacity-60"
             >
               {busy ? t('admissions.sending') : t('admissions.submit')}
             </button>
           </form>
         )}
 
-        <h2 className="mt-12 font-serif text-2xl text-stone-900">{t('admissions.reqTitle')}</h2>
+        <h2 className="mt-12 font-display text-2xl font-bold text-school-ink">{t('admissions.reqTitle')}</h2>
         <p className="mt-3 text-base leading-relaxed text-stone-600">{t('admissions.reqBody')}</p>
         <p className="mt-8 text-sm text-stone-500">
           {t('admissions.orContact')}{' '}
-          <Link to="/contact" className="font-medium text-blue-700 hover:underline">
+          <Link to="/contact" className="font-medium text-school-red-dark hover:underline">
             {t('admissions.cta')}
           </Link>
         </p>
