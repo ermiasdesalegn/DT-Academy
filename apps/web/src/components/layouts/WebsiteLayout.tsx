@@ -26,9 +26,11 @@ const PUBLIC_NAV = [
 
 const MORE_LINKS = [
   { to: '/calendar', labelKey: 'nav.calendar' },
+  { to: '/parents', labelKey: 'nav.parents' },
   { to: '/faq', labelKey: 'nav.faq' },
   { to: '/service', labelKey: 'nav.services' },
   { to: '/posts', labelKey: 'nav.challenges' },
+  { to: '/alumni', labelKey: 'nav.alumni' },
 ];
 
 
@@ -52,14 +54,19 @@ export function WebsiteLayout() {
 
   return (
     <div className={cn('flex min-h-screen flex-col', isPortal ? 'bg-slate-50 text-slate-800' : 'bg-school-paper text-school-ink')}>
-      {isPortal ? <PortalHeader /> : <PublicHeader />}
+      {/* `contents` keeps the sticky header working; the site chrome is left out when printing. */}
+      <div className="contents print:hidden">{isPortal ? <PortalHeader /> : <PublicHeader />}</div>
       <main id="main" className="flex-1">
         <Suspense fallback={<PageFallback />}>
           <Outlet />
         </Suspense>
       </main>
-      {isPortal ? null : <PublicFooter />}
-      {isPortal ? null : <FloatingContact />}
+      {isPortal ? null : (
+        <div className="contents print:hidden">
+          <PublicFooter />
+          <FloatingContact />
+        </div>
+      )}
     </div>
   );
 }

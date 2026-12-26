@@ -45,6 +45,14 @@ const PUBLIC_PAGES: Record<string, (s: ISiteContent) => PageMeta> = {
     title: `School calendar · ${s.schoolName}`,
     description: `Term dates, holidays, exams and parent meetings at ${s.schoolName}.`,
   }),
+  '/parents': (s) => ({
+    title: `For parents · ${s.schoolName}`,
+    description: `Supply lists for each class, the school uniform and the school rules at ${s.schoolName}.`,
+  }),
+  '/alumni': (s) => ({
+    title: `Alumni · ${s.schoolName}`,
+    description: `Stories from former pupils of ${s.schoolName}, and how to reconnect with the school or volunteer.`,
+  }),
   '/blog': (s) => ({
     title: `News and notices · ${s.schoolName}`,
     description: `The latest notices and stories from ${s.schoolName} in ${s.city}.`,

@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import { sendContactEmail } from '../lib/mail';
+import { sendContactEmail, type ContactMessage } from '../lib/mail';
 
 const WINDOW_MS = 15 * 60 * 1000;
 const MAX_PER_WINDOW = 5;
@@ -23,7 +23,7 @@ function allow(ip: string): boolean {
   return true;
 }
 
-function parseBody(body: unknown): { name: string; phone: string; message: string; email?: string } | null {
+function parseBody(body: unknown): ContactMessage | null {
   if (!body || typeof body !== 'object') return null;
   const src = body as Record<string, unknown>;
   const name = typeof src.name === 'string' ? src.name.trim() : '';
@@ -34,7 +34,13 @@ function parseBody(body: unknown): { name: string; phone: string; message: strin
   if (phone.length < 6 || phone.length > 40) return null;
   if (message.length < 8 || message.length > 4000) return null;
   if (emailRaw && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailRaw)) return null;
-  return { name, phone, message, ...(emailRaw ? { email: emailRaw } : {}) };
+  return {
+    name,
+    phone,
+    message,
+    ...(emailRaw ? { email: emailRaw } : {}),
+    ...(src.topic === 'alumni' ? { topic: 'alumni' as const } : {}),
+  };
 }
 
 export async function submitContact(req: Request, res: Response): Promise<void> {

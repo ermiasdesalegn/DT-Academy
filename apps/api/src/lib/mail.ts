@@ -5,6 +5,8 @@ export type ContactMessage = {
   phone: string;
   message: string;
   email?: string;
+  /** Set by the Alumni page form so the office can tell these apart. */
+  topic?: 'alumni';
 };
 
 export async function sendContactEmail(input: ContactMessage): Promise<{ ok: true } | { ok: false; status: number; message: string }> {
@@ -31,7 +33,7 @@ export async function sendContactEmail(input: ContactMessage): Promise<{ ok: tru
     body: JSON.stringify({
       from,
       to: [env.contactTo],
-      subject: `Website inquiry from ${input.name}`,
+      subject: input.topic === 'alumni' ? `Alumni message from ${input.name}` : `Website inquiry from ${input.name}`,
       text,
       ...(input.email ? { reply_to: input.email } : {}),
     }),

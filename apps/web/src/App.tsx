@@ -27,6 +27,8 @@ const ServicePage = lazyPage(() => import('./pages/public/Service'), 'ServicePag
 const BlogPage = lazyPage(() => import('./pages/public/Blog'), 'BlogPage');
 const BlogPostPage = lazyPage(() => import('./pages/public/BlogPost'), 'BlogPostPage');
 const CalendarPage = lazyPage(() => import('./pages/public/Calendar'), 'CalendarPage');
+const ParentsPage = lazyPage(() => import('./pages/public/Parents'), 'ParentsPage');
+const AlumniPage = lazyPage(() => import('./pages/public/Alumni'), 'AlumniPage');
 const FaqPage = lazyPage(() => import('./pages/public/Faq'), 'FaqPage');
 const PostsPage = lazyPage(() => import('./pages/public/PostsPage'), 'PostsPage');
 const StaffDashboard = lazyPage(() => import('./pages/StaffDashboard'), 'StaffDashboard');
@@ -127,6 +129,8 @@ export default function App() {
           <Route path="/posts" element={<PostsPage />} />
           <Route path="/faq" element={<FaqPage />} />
           <Route path="/calendar" element={<CalendarPage />} />
+          <Route path="/parents" element={<ParentsPage />} />
+          <Route path="/alumni" element={<AlumniPage />} />
 
           <Route element={<ProtectedRoute />}>
             <Route element={<RoleGate allow={['PARENT', 'STUDENT']} />}>

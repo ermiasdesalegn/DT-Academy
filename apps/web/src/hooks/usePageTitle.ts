@@ -9,6 +9,8 @@ const PAGE_LABEL: Record<string, string> = {
   '/academics': 'nav.academics',
   '/admissions': 'nav.admissions',
   '/calendar': 'nav.calendar',
+  '/parents': 'nav.parents',
+  '/alumni': 'nav.alumni',
   '/blog': 'nav.news',
   '/posts': 'nav.news',
   '/service': 'nav.services',

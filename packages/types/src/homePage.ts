@@ -1,3 +1,5 @@
+import { DEFAULT_ALUMNI_PAGE, DEFAULT_PARENT_INFO, mergeAlumniPage, mergeParentInfo, type IAlumniPage, type IParentInfo } from './communityPages';
+
 export interface IHomeStat {
   value: string;
   label: string;
@@ -89,6 +91,10 @@ export interface IHomePage {
   telegramUrl: string;
   announcement: ISiteAnnouncement;
   events: ISchoolEvent[];
+  /** Shared across languages: each story holds its English and Amharic text. */
+  alumni: IAlumniPage;
+  /** Shared across languages: supply lists, uniform, rules and downloads for /parents. */
+  parentInfo: IParentInfo;
 }
 
 export const DEFAULT_ANNOUNCEMENT: ISiteAnnouncement = {
@@ -225,6 +231,8 @@ export const DEFAULT_HOME_PAGE: IHomePage = {
   telegramUrl: '',
   announcement: DEFAULT_ANNOUNCEMENT,
   events: DEFAULT_SCHOOL_EVENTS,
+  alumni: DEFAULT_ALUMNI_PAGE,
+  parentInfo: DEFAULT_PARENT_INFO,
 };
 
 function str(v: unknown, fallback: string): string {
@@ -379,6 +387,8 @@ export const DEFAULT_HOME_PAGE_AM: IHomePage = {
   telegramUrl: '',
   announcement: DEFAULT_ANNOUNCEMENT,
   events: DEFAULT_SCHOOL_EVENTS,
+  alumni: DEFAULT_ALUMNI_PAGE,
+  parentInfo: DEFAULT_PARENT_INFO,
 };
 
 export function mergeHomePage(raw: unknown, defaults: IHomePage = DEFAULT_HOME_PAGE): IHomePage {
@@ -444,6 +454,8 @@ export function mergeHomePage(raw: unknown, defaults: IHomePage = DEFAULT_HOME_P
     telegramUrl: optUrl(src.telegramUrl, d.telegramUrl),
     announcement: mergeAnnouncement(src.announcement, d.announcement),
     events: mergeEvents(src.events, d.events),
+    alumni: mergeAlumniPage(src.alumni, d.alumni),
+    parentInfo: mergeParentInfo(src.parentInfo, d.parentInfo),
   };
 }
 
@@ -461,6 +473,8 @@ export function homeWithSharedAssets(text: IHomePage, assets: IHomePage): IHomeP
     telegramUrl: assets.telegramUrl,
     announcement: assets.announcement,
     events: assets.events,
+    alumni: assets.alumni,
+    parentInfo: assets.parentInfo,
     cards: text.cards.map((card, i) => ({ ...card, to: assets.cards[i]?.to ?? card.to })) as IHomePage['cards'],
     programs: text.programs.map((program, i) => ({
       ...program,
