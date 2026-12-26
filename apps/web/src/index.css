@@ -7,9 +7,9 @@
   --card-foreground: 222.2 84% 4.9%;
   --popover: 0 0% 100%;
   --popover-foreground: 222.2 84% 4.9%;
-  --primary: 173 58% 24%;
-  --primary-foreground: 160 40% 98%;
-  --ring: 173 58% 24%;
+  /* School maroon (#7a1f2b) — buttons, focus rings */
+  --primary: 352 59% 30%;
+  --primary-foreground: 0 0% 100%;
   --secondary: 210 40% 96.1%;
   --secondary-foreground: 222.2 47.4% 11.2%;
   --muted: 210 40% 96.1%;
@@ -23,9 +23,34 @@
   --radius: 0.625rem;
 }
 
+/*
+ * School theme — the school's colours and fonts, in one place.
+ * Colours come from the DT Academy uniform (maroon sweater, sky-blue shirt)
+ * plus two cheerful accents for the younger grades.
+ *   school-maroon : main brand colour (buttons, footer, headings accents)
+ *   school-sky    : secondary (links, calm sections)
+ *   school-sun    : highlight (call-to-action, stickers)
+ *   school-leaf   : extra accent (grade cards, success)
+ *   school-ink    : text and dark surfaces
+ *   school-paper  : warm page background
+ */
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Fraunces", ui-serif, Georgia, serif;
+  --color-school-maroon: #7a1f2b;
+  --color-school-maroon-dark: #5a1520;
+  --color-school-maroon-soft: #f7e8e9;
+  --color-school-sky: #2f7fc8;
+  --color-school-sky-soft: #e4f0fb;
+  --color-school-sun: #f5b52e;
+  --color-school-sun-soft: #fdf2d6;
+  --color-school-leaf: #2f8f5f;
+  --color-school-leaf-soft: #e1f2e8;
+  --color-school-ink: #22202e;
+  --color-school-paper: #fbf7f0;
+
+  --font-sans: "Nunito", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fredoka", "Nunito", ui-sans-serif, system-ui, sans-serif;
+  /* kept as an alias so older pages using font-serif match the theme */
+  --font-serif: var(--font-display);
   --color-background: hsl(var(--background));
   --color-foreground: hsl(var(--foreground));
   --color-card: hsl(var(--card));
@@ -60,8 +85,8 @@ body,
 }
 
 html[lang='am'] {
-  --font-sans: 'Noto Sans Ethiopic', 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --font-serif: 'Noto Serif Ethiopic', 'Fraunces', ui-serif, Georgia, serif;
+  --font-sans: 'Noto Sans Ethiopic', 'Nunito', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Noto Sans Ethiopic', 'Fredoka', 'Nunito', ui-sans-serif, system-ui, sans-serif;
 }
 
 body {
@@ -159,113 +184,15 @@ body {
   box-shadow: 0 8px 24px -16px rgb(15 23 42 / 0.25);
 }
 
-.scene-3d {
-  perspective: 1400px;
-  perspective-origin: 50% 42%;
+/* Gentle swap when switching tabs/quotes on the home page */
+.fade-swap {
+  animation: fade-swap 0.4s ease both;
 }
 
-.scene-3d-deep {
-  perspective: 1800px;
-}
-
-.preserve-3d {
-  transform-style: preserve-3d;
-}
-
-.hinge-slate {
-  transform-origin: top center;
-  will-change: transform;
-}
-
-.hero-window {
-  transform-origin: left center;
-  will-change: transform;
-}
-
-.fan-card {
-  transform-origin: center 80%;
-  will-change: transform;
-}
-
-@keyframes letter-up {
+@keyframes fade-swap {
   from {
     opacity: 0;
-    transform: rotateX(80deg) translateY(1.1em);
-    filter: blur(4px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-    filter: none;
-  }
-}
-
-.hero-letter {
-  transform-origin: 50% 100%;
-  animation: letter-up 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.hero-sheen {
-  background: linear-gradient(
-    105deg,
-    transparent 40%,
-    rgba(255, 255, 255, 0.22) 48%,
-    transparent 56%
-  );
-  background-size: 220% 100%;
-  animation: sheen-sweep 5.5s ease-in-out infinite;
-}
-
-@keyframes sheen-sweep {
-  0%,
-  28% {
-    background-position: 120% 0;
-  }
-  58%,
-  100% {
-    background-position: -20% 0;
-  }
-}
-
-.float-speck {
-  animation: speck-drift 7s ease-in-out infinite;
-}
-
-@keyframes speck-drift {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-    opacity: 0.25;
-  }
-  50% {
-    transform: translate3d(12px, -22px, 18px);
-    opacity: 0.7;
-  }
-}
-
-.quote-flip {
-  animation: quote-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@keyframes quote-in {
-  from {
-    opacity: 0;
-    transform: rotateX(-28deg) translateZ(-40px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.stage-swap {
-  animation: stage-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@keyframes stage-in {
-  from {
-    opacity: 0.2;
-    transform: rotateY(-18deg) scale(0.96);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -300,19 +227,35 @@ body {
     transform: none;
   }
 
-  .hero-window,
-  .hinge-slate,
-  .fan-card,
-  .yearbook-tile,
-  .hero-letter,
-  .hero-sheen,
-  .float-speck,
-  .quote-flip,
-  .stage-swap {
-    animation: none !important;
-    transform: none !important;
-    will-change: auto;
-    filter: none;
-    opacity: 1;
+  .fade-swap {
+    animation: none;
+  }
+}
+
+/* Gentle bob for decorative doodles */
+.doodle-float {
+  animation: doodle-float 6s ease-in-out infinite;
+}
+
+@keyframes doodle-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(4deg);
+  }
+}
+
+/* Highlighter swash behind a word */
+.marker {
+  background-image: linear-gradient(transparent 58%, var(--color-school-sun) 58%, var(--color-school-sun) 90%, transparent 90%);
+  padding: 0 0.1em;
+  border-radius: 0.2em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .doodle-float {
+    animation: none;
   }
 }

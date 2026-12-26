@@ -1,518 +1,492 @@
 import { DEFAULT_HOME_PAGE, DEFAULT_SITE_CONTENT, parseStatCount } from '@dt-academy/types';
 import {
   ArrowRight,
-  ArrowUpRight,
   Award,
+  BookOpen,
   Building2,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  ChevronUp,
+  Clock,
   GraduationCap,
+  Heart,
   MapPin,
   MessageCircle,
   Phone,
-  Play,
   School,
+  Smile,
   Users,
 } from 'lucide-react';
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Reveal } from '../../components/layouts/Reveal';
 import { CountUp } from '../../components/motion/CountUp';
-import { SplitHeadline } from '../../components/motion/SplitHeadline';
-import { Tilt3D } from '../../components/motion/Tilt3D';
-import { useReducedMotion } from '../../hooks/useReducedMotion';
-import { useScrollProgress } from '../../hooks/useScrollProgress';
+import {
+  btn,
+  CurlArrowDoodle,
+  DotsDoodle,
+  Eyebrow,
+  SectionHeading,
+  SquiggleDoodle,
+  StarDoodle,
+  SunDoodle,
+  UnderlineDoodle,
+  Wave,
+} from '../../components/site/kit';
 import { useLocalizedSite } from '../../hooks/useLocalizedSite';
 import { useFormat } from '../../hooks/useFormat';
 import { useT } from '../../hooks/useT';
+import { cn } from '../../lib/utils';
 
-const STAT_ICONS = [Users, GraduationCap, School, MapPin];
-const CARD_ICONS = [Building2, Award, Users, MessageCircle];
+const STAT_ICONS = [Smile, GraduationCap, School, MapPin];
+const CARD_ICONS = [Building2, BookOpen, Award, MessageCircle];
+const WHY_ICONS = [Heart, School, Users];
 
-function StatTitle({ value }: { value: string }) {
+/** Colour sets used to give each grade / tile its own cheerful identity. */
+const TONES = [
+  { soft: 'bg-school-sky-soft', solid: 'bg-school-sky', text: 'text-school-sky', ring: 'ring-school-sky/25' },
+  { soft: 'bg-school-sun-soft', solid: 'bg-school-sun', text: 'text-[#9a6a06]', ring: 'ring-school-sun/40' },
+  { soft: 'bg-school-leaf-soft', solid: 'bg-school-leaf', text: 'text-school-leaf', ring: 'ring-school-leaf/25' },
+  { soft: 'bg-school-maroon-soft', solid: 'bg-school-maroon', text: 'text-school-maroon', ring: 'ring-school-maroon/20' },
+] as const;
+
+function StatValue({ value }: { value: string }) {
   const parsed = parseStatCount(value);
   if (!parsed) return <>{value}</>;
   return <CountUp to={parsed.n} suffix={parsed.suffix} />;
 }
 
+function telHref(phone: string) {
+  return `tel:${phone.replace(/[^\d+]/g, '')}`;
+}
+
 export function HomePage() {
   const t = useT();
-  const { hours } = useFormat();
-  const [program, setProgram] = useState(0);
-  const [quote, setQuote] = useState(0);
+  const { hours, date } = useFormat();
   const { data: site = DEFAULT_SITE_CONTENT } = useLocalizedSite();
   const h = site.home ?? DEFAULT_HOME_PAGE;
-  const programs = h.programs;
-  const quotesList = h.quotes;
-  const stage = programs[Math.min(program, programs.length - 1)];
-  const currentQuote = quotesList[Math.min(quote, quotesList.length - 1)];
-  const reduced = useReducedMotion();
-  const hero = useScrollProgress<HTMLDivElement>();
-  const stats = useScrollProgress<HTMLDivElement>();
-  const desks = useScrollProgress<HTMLElement>();
-  const welcome = useScrollProgress<HTMLElement>();
-  const journey = useScrollProgress<HTMLElement>();
-  const grow = useScrollProgress<HTMLElement>();
-  const yearbook = useScrollProgress<HTMLElement>();
-  const quotes = useScrollProgress<HTMLElement>();
-  const contact = useScrollProgress<HTMLElement>();
-  const [look, setLook] = useState({ x: 0, y: 0 });
-
-  const faces = h.faceImages;
-  const hp = reduced ? 0.55 : hero.progress;
-  const sp = reduced ? 1 : stats.progress;
-  const dp = reduced ? 1 : desks.progress;
-  const wp = reduced ? 1 : welcome.progress;
-  const jp = reduced ? 1 : journey.progress;
-  const gp = reduced ? 1 : grow.progress;
-  const yp = reduced ? 1 : yearbook.progress;
-  const qp = reduced ? 1 : quotes.progress;
-  const cp = reduced ? 1 : contact.progress;
+  const news = (site.blog ?? []).slice(0, 3);
+  const mapSrc = `https://maps.google.com/maps?q=${encodeURIComponent(`${site.schoolName}, ${site.city}, ${site.country}`)}&z=14&output=embed`;
 
   return (
-    <div className="bg-[#f7f4ee] text-stone-900">
-      <section className="relative bg-[#f7f4ee]">
-        <div
-          ref={hero.ref}
-          className="scene-3d relative mx-3 mt-3 grid min-h-[500px] overflow-hidden rounded-[1.75rem] bg-[#f3efe6] shadow-[0_30px_80px_-40px_rgb(26_43_60_/_0.45)] ring-1 ring-[#1A2B3C]/10 sm:mx-4 lg:min-h-[560px] lg:grid-cols-[minmax(22rem,0.85fr)_minmax(0,1.4fr)]"
-          onMouseMove={(e) => {
-            if (reduced) return;
-            const r = e.currentTarget.getBoundingClientRect();
-            setLook({
-              x: (e.clientX - r.left) / r.width - 0.5,
-              y: (e.clientY - r.top) / r.height - 0.5,
-            });
-          }}
-          onMouseLeave={() => setLook({ x: 0, y: 0 })}
-        >
-          <div
-            className="relative z-10 flex flex-col justify-center px-5 py-10 sm:px-8 lg:px-10"
-            style={
-              reduced
-                ? undefined
-                : {
-                    transform: `translate3d(${look.x * -10}px, ${look.y * -8}px, ${(1 - hp) * 36}px) rotateX(${(1 - hp) * 7 + look.y * -4}deg)`,
-                    transformOrigin: 'left center',
-                  }
-            }
-          >
-            <p className="inline-flex w-fit items-center gap-2 rounded-full border border-red-100 bg-white/90 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-red-600 shadow-sm">
-              <GraduationCap size={14} />
-              {site.heroTagline}
-            </p>
-            <SplitHeadline
-              text={site.heroTitle}
-              className="font-serif mt-6 text-5xl font-semibold leading-[1.05] tracking-tight text-[#1A2B3C] sm:text-6xl lg:text-7xl"
-            />
-            <p className="mt-4 max-w-lg border-l-4 border-red-600 pl-4 font-serif text-2xl font-semibold leading-snug text-red-700 sm:text-3xl">
+    <div className="overflow-x-clip">
+      {/* ============================== HERO ============================== */}
+      <section className="relative">
+        <DotsDoodle className="absolute left-4 top-24 hidden h-16 w-16 text-school-sky/25 xl:block" />
+        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pb-16 pt-8 sm:px-6 lg:grid-cols-[1fr_1.05fr] lg:pb-24 lg:pt-12">
+          <div className="relative z-10">
+            <Eyebrow tone="maroon">{site.heroTagline}</Eyebrow>
+            <h1 className="font-display mt-5 text-[3.4rem] font-semibold leading-[0.95] tracking-tight text-school-maroon sm:text-7xl lg:text-[5.5rem]">
+              {site.heroTitle}
+            </h1>
+            <p className="font-display relative mt-4 inline-block text-2xl font-medium text-school-ink sm:text-3xl">
               {t('common.motto')}
+              <UnderlineDoodle className="absolute -bottom-2 left-0 h-3 w-full text-school-sun" />
             </p>
-            <p className="mt-4 text-lg text-stone-600">
-              {h.heroLine} · {site.city}, {site.country}
-            </p>
-            <p className="mt-3 max-w-md text-[15px] leading-relaxed text-stone-500">{site.heroBlurb}</p>
-            <div className="mt-9 flex flex-wrap gap-3">
-              <Link
-                to="/contact"
-                className="inline-flex items-center gap-2 rounded-full bg-red-600 px-7 py-3 text-sm font-semibold text-white shadow-lg shadow-red-600/25 hover:bg-red-700"
-              >
+            <p className="mt-7 max-w-xl text-lg leading-relaxed text-stone-600 sm:text-xl">{site.heroBlurb}</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link to="/admissions" className={btn.primary}>
                 {h.enquireLabel}
-                <ArrowRight size={16} />
+                <ArrowRight size={18} />
               </Link>
-              <Link
-                to="/about"
-                className="inline-flex items-center gap-2 rounded-full border border-stone-200 bg-white/90 px-7 py-3 text-sm font-semibold text-[#1A2B3C] shadow-sm hover:bg-white"
-              >
+              <Link to="/about" className={btn.ghost}>
                 {h.aboutLabel}
-                <ArrowRight size={16} />
               </Link>
             </div>
-            <div className="mt-10 flex items-center gap-3">
+            <div className="mt-10 flex items-center gap-4">
               <div className="flex">
-                {faces.map((src, i) => (
+                {h.faceImages.map((src, i) => (
                   <img
                     key={`${src}-${i}`}
                     src={src}
                     alt=""
-                    className="-ml-2 h-9 w-9 rounded-full object-cover ring-2 ring-white first:ml-0"
+                    className="-ml-3 h-12 w-12 rounded-full object-cover ring-4 ring-school-paper first:ml-0"
                   />
                 ))}
-                <span className="relative -ml-2 flex h-9 w-9 items-center justify-center rounded-full bg-[#1A2B3C] text-[10px] font-bold text-white ring-2 ring-white">
+                <span className="font-display -ml-3 flex h-12 w-12 items-center justify-center rounded-full bg-school-sun text-sm font-semibold text-school-ink ring-4 ring-school-paper">
                   {h.trustBadge}
                 </span>
               </div>
-              <p className="text-sm text-stone-500">{h.trustLine}</p>
+              <p className="max-w-[14rem] text-sm font-semibold leading-snug text-stone-600">{h.trustLine}</p>
             </div>
           </div>
-          <div className="relative min-h-[280px] overflow-hidden lg:min-h-full">
+
+          {/* Photo composition */}
+          <div className="relative mx-auto w-full max-w-xl lg:max-w-none">
             <div
-              className="hero-window absolute inset-0"
-              style={
-                reduced
-                  ? undefined
-                  : {
-                      transform: `rotateY(${-10 + hp * 12 + look.x * 6}deg) rotateX(${look.y * -4}deg) translateZ(${hp * 24}px)`,
-                      boxShadow: `${-20 + look.x * 16}px 24px 50px -18px rgb(26 43 60 / ${0.18 + hp * 0.22})`,
-                    }
-              }
-            >
-              <img
-                src={h.heroImage}
-                alt={`${site.schoolName} students`}
-                width={1024}
-                height={682}
-                fetchPriority="high"
-                decoding="async"
-                className="absolute inset-0 h-full w-full object-cover object-[38%_22%]"
-              />
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-y-0 left-0 w-[28%] bg-gradient-to-r from-[#f3efe6] via-[#f3efe6]/65 to-transparent lg:w-[18%]"
-              />
-              <div aria-hidden className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-black/10" />
+              aria-hidden
+              className="absolute -right-6 -top-6 h-[88%] w-[88%] rounded-[46%_54%_42%_58%/52%_44%_56%_48%] bg-school-sun"
+            />
+            <div
+              aria-hidden
+              className="absolute -bottom-6 -left-6 h-40 w-40 rounded-full bg-school-sky-soft sm:h-56 sm:w-56"
+            />
+            <img
+              src={h.heroImage}
+              alt={`${site.schoolName} students`}
+              width={1024}
+              height={682}
+              fetchPriority="high"
+              decoding="async"
+              className="relative aspect-[4/3.6] w-full rounded-[44%_56%_48%_52%/56%_46%_54%_44%] object-cover object-[38%_22%] shadow-[0_30px_60px_-30px_rgb(122_31_43/0.55)]"
+            />
+            <StarDoodle className="doodle-float absolute -left-2 top-4 h-10 w-10 text-school-maroon sm:-left-6" />
+            <SunDoodle className="absolute -top-10 right-10 h-16 w-16 text-school-maroon/80" />
+
+            <div className="absolute -left-2 bottom-6 flex items-center gap-3 rounded-3xl bg-white px-4 py-3 shadow-xl ring-1 ring-stone-100 sm:-left-10 sm:bottom-10">
+              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-school-leaf-soft text-school-leaf">
+                <Smile size={22} />
+              </span>
+              <span>
+                <span className="font-display block text-2xl font-semibold leading-none text-school-ink">
+                  <StatValue value={h.stats[0].value} />
+                </span>
+                <span className="text-sm font-semibold text-stone-500">{h.stats[0].label}</span>
+              </span>
             </div>
+            <div className="absolute -right-1 top-8 rotate-3 rounded-2xl bg-school-maroon px-4 py-2.5 text-white shadow-xl sm:-right-4">
+              <span className="font-display text-lg font-semibold">{h.heroLine}</span>
+            </div>
+            <CurlArrowDoodle className="absolute -bottom-12 right-8 hidden h-14 w-20 rotate-[160deg] text-school-maroon/60 sm:block" />
           </div>
         </div>
+      </section>
 
-        <div
-          ref={stats.ref}
-          className="relative z-10 mx-3 -mt-10 grid max-w-6xl grid-cols-2 overflow-hidden rounded-3xl bg-white/90 shadow-[0_24px_60px_-28px_rgb(26_43_60_/_0.4)] ring-1 ring-stone-200/80 backdrop-blur-sm sm:mx-4 sm:grid-cols-4 lg:mx-auto"
-        >
-          {h.stats.map((item, i) => {
-            const Icon = STAT_ICONS[i] ?? Users;
-            return (
-            <div
-              key={`${item.label}-${i}`}
-              className="border-stone-300 max-sm:odd:border-r max-sm:[&:nth-child(-n+2)]:border-b sm:border-b-0 sm:[&:not(:first-child)]:border-l"
-            >
-              <div
-                className="hinge-slate flex items-center gap-3 px-5 py-6"
-                style={
-                  reduced
-                    ? undefined
-                    : {
-                        transform: `rotateX(${(1 - Math.min(1, Math.max(0, sp * 1.45 - i * 0.1))) * 48}deg) translateZ(${Math.min(1, Math.max(0, sp * 1.45 - i * 0.1)) * 12}px)`,
-                      }
-                }
-              >
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600">
-                  <Icon className="h-5 w-5" strokeWidth={1.6} />
-                </span>
-                <div>
-                  <p className="font-serif text-lg font-semibold text-[#1A2B3C]">
-                    <StatTitle value={item.value} />
-                  </p>
-                  <p className="text-xs text-stone-500">{item.label}</p>
+      {/* ============================== STATS ============================== */}
+      <section aria-label={site.schoolName}>
+        <Wave fill="var(--color-school-maroon)" className="-mb-px" />
+        <div className="relative bg-school-maroon">
+          <StarDoodle className="absolute left-[8%] top-6 h-6 w-6 text-school-sun/70" />
+          <StarDoodle className="absolute bottom-6 right-[10%] h-5 w-5 text-school-sun/70" />
+          <div className="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-4 py-10 sm:px-6 lg:grid-cols-4">
+            {h.stats.map((item, i) => {
+              const Icon = STAT_ICONS[i] ?? Users;
+              return (
+                <div key={`${item.label}-${i}`} className="flex items-center gap-4 text-white">
+                  <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/12 text-school-sun ring-1 ring-white/20">
+                    <Icon size={26} strokeWidth={1.9} />
+                  </span>
+                  <span>
+                    <span className={cn('font-display block font-semibold leading-tight', item.value.length > 8 ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-3xl')}>
+                      <StatValue value={item.value} />
+                    </span>
+                    <span className="text-sm font-semibold text-white/75">{item.label}</span>
+                  </span>
                 </div>
-              </div>
-            </div>
+              );
+            })}
+          </div>
+        </div>
+        <Wave fill="var(--color-school-maroon)" flip className="-mt-px" />
+      </section>
+
+      {/* ============================== WELCOME ============================== */}
+      <section className="mx-auto grid max-w-6xl items-center gap-14 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:py-28">
+        <Reveal className="relative order-2 lg:order-1">
+          <div className="relative mx-auto max-w-md">
+            <img
+              src={h.welcomeImage}
+              alt={`${site.schoolName} student`}
+              loading="lazy"
+              className="aspect-[4/5] w-full rounded-[2.5rem] object-cover object-top shadow-xl"
+            />
+            <figure className="absolute -bottom-10 -right-4 w-40 rotate-6 rounded-2xl bg-white p-2 pb-3 shadow-xl sm:-right-12 sm:w-48">
+              <img src={h.programImages[1]} alt="" loading="lazy" className="aspect-square w-full rounded-xl object-cover" />
+              <figcaption className="font-display mt-2 text-center text-sm font-medium text-school-maroon">{site.city}</figcaption>
+            </figure>
+            <SquiggleDoodle className="absolute -left-8 -top-6 h-6 w-28 text-school-sky" />
+          </div>
+        </Reveal>
+        <Reveal delayMs={100} className="order-1 lg:order-2">
+          <SectionHeading
+            eyebrow={h.welcomeEyebrow}
+            tone="sky"
+            title={
+              <>
+                {h.welcomeTitle} <span className="marker text-school-maroon">{site.schoolName}</span>
+              </>
+            }
+          />
+          <p className="mt-6 text-lg leading-relaxed text-stone-600">{site.welcomeBody}</p>
+          <Link to="/about" className={cn(btn.ghost, 'mt-8')}>
+            {t('about.storyTitle')}
+            <ArrowRight size={18} />
+          </Link>
+        </Reveal>
+      </section>
+
+      {/* ============================== GRADES ============================== */}
+      <section className="mx-auto max-w-6xl px-4 pb-20 sm:px-6 lg:pb-28">
+        <SectionHeading align="center" eyebrow={h.programEyebrow} tone="leaf" title={h.programTitle} intro={t('home.gradesIntro')} />
+        <div className="mt-12 grid gap-6 md:grid-cols-3">
+          {h.programs.map((p, i) => {
+            const tone = TONES[i % TONES.length];
+            return (
+              <Reveal key={p.id} delayMs={i * 90} className="h-full">
+                <article className={cn('group flex h-full flex-col overflow-hidden rounded-[2rem] bg-white ring-2', tone.ring)}>
+                  <div className={cn('relative p-3 pb-0', tone.soft)}>
+                    <img
+                      src={h.programImages[i]}
+                      alt=""
+                      loading="lazy"
+                      className="aspect-[4/3] w-full rounded-t-[1.6rem] object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                    />
+                    <span className={cn('font-display absolute left-6 top-6 rounded-full px-4 py-1.5 text-base font-semibold text-white shadow-md', tone.solid, i === 1 && 'text-school-ink')}>
+                      {p.label}
+                    </span>
+                  </div>
+                  <div className="flex flex-1 flex-col p-7">
+                    <h3 className="font-display text-2xl font-semibold text-school-ink">{p.title}</h3>
+                    <p className="mt-3 flex-1 text-base leading-relaxed text-stone-600">{p.body}</p>
+                    <Link to="/academics" className={cn('mt-6 inline-flex items-center gap-1.5 text-base font-bold', tone.text)}>
+                      {t('home.exploreAcademics')}
+                      <ArrowRight size={17} className="transition-transform group-hover:translate-x-1" />
+                    </Link>
+                  </div>
+                </article>
+              </Reveal>
             );
           })}
         </div>
       </section>
 
-      <section ref={desks.ref} className="scene-3d-deep mx-auto grid max-w-6xl gap-5 px-4 py-14 sm:px-6 sm:grid-cols-2 lg:grid-cols-4">
-        {h.cards.map((card, i) => {
-          const Icon = CARD_ICONS[i] ?? Building2;
-          const spread = (i - 1.5) * (10 - dp * 8);
-          const lift = (1 - dp) * 28;
-          return (
-            <Tilt3D key={card.title} className="h-full">
-              <article
-                className="fan-card h-full rounded-3xl border border-stone-100/80 bg-white p-7"
-                style={
-                  reduced
-                    ? undefined
-                    : {
-                        transform: `rotateY(${spread}deg) rotateX(${(1 - dp) * 10}deg) translateY(${lift}px) translateZ(${dp * 24}px)`,
-                        boxShadow: `0 ${20 + dp * 12}px ${40 + dp * 16}px -24px rgb(26 43 60 / ${0.1 + dp * 0.12})`,
-                      }
-                }
-              >
-                <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#1A2B3C]/5 text-red-600">
-                  <Icon className="h-5 w-5" strokeWidth={1.6} />
-                </span>
-                <h2 className="font-serif mt-5 text-xl font-semibold text-[#1A2B3C]">{card.title}</h2>
-                <p className="mt-2 text-sm leading-relaxed text-stone-500">{card.body}</p>
-                <Link to={card.to} className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-red-600">
-                  {card.link}
-                  <ArrowRight size={14} />
-                </Link>
-              </article>
-            </Tilt3D>
-          );
-        })}
-      </section>
-
-      <section ref={contact.ref} className="px-4 sm:px-6">
-        <div
-          className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 rounded-3xl bg-[#1A2B3C] px-6 py-7 shadow-xl sm:px-8 lg:flex-row lg:items-center"
-          style={
-            reduced
-              ? undefined
-              : { transform: `translateY(${(1 - cp) * 28}px) rotateX(${(1 - cp) * 18}deg)`, transformOrigin: '50% 100%' }
-          }
-        >
-          <div className="flex items-start gap-3">
-            <Phone className="mt-0.5 h-5 w-5 text-red-400" />
+      {/* ============================== WHY US ============================== */}
+      <section>
+        <Wave fill="var(--color-school-sky-soft)" className="-mb-px" />
+        <div className="bg-school-sky-soft">
+          <div className="mx-auto grid max-w-6xl items-center gap-14 px-4 py-16 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:py-20">
             <div>
-              <p className="text-sm font-semibold text-white">{h.contactPrompt}</p>
-              <p className="text-sm text-white/70">
-                {site.phone} · {hours(site.hours)}
-              </p>
-            </div>
-          </div>
-          <div className="flex items-start gap-3">
-            <MapPin className="mt-0.5 h-5 w-5 text-red-400" />
-            <p className="text-sm text-white/70">{site.addressLine}</p>
-          </div>
-          <a
-            href={h.directionsUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-2 rounded-full bg-red-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-700"
-          >
-            {h.directionsLabel}
-            <ArrowRight size={16} />
-          </a>
-        </div>
-      </section>
-
-      <section ref={welcome.ref} className="scene-3d mx-auto grid max-w-6xl items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2">
-        <div
-          style={
-            reduced
-              ? undefined
-              : { transform: `translateX(${(1 - wp) * -36}px) rotateY(${(1 - wp) * -12}deg)` }
-          }
-        >
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-red-600">{h.welcomeEyebrow}</p>
-          <h2 className="font-serif mt-3 text-4xl font-semibold leading-tight text-[#1A2B3C] sm:text-5xl">
-            {h.welcomeTitle} <span className="text-red-600">{site.schoolName}</span>
-          </h2>
-          <p className="mt-6 text-base leading-relaxed text-stone-600">{site.welcomeBody}</p>
-        </div>
-        <img
-          src={h.welcomeImage}
-          alt={`${site.schoolName} student`}
-          className="h-[400px] w-full rounded-[1.75rem] object-cover object-top shadow-[0_28px_60px_-28px_rgb(26_43_60_/_0.45)] ring-1 ring-black/5"
-          style={
-            reduced
-              ? undefined
-              : {
-                  transform: `translateY(${(0.5 - wp) * 48}px) rotateY(${18 - wp * 22}deg) scale(${0.92 + wp * 0.08})`,
-                }
-          }
-        />
-      </section>
-
-      <section ref={journey.ref} className="scene-3d mx-auto max-w-6xl px-4 py-8 sm:px-6">
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-stone-500">{h.programEyebrow}</p>
-            <h2 className="font-serif mt-2 text-4xl font-semibold text-[#1A2B3C] sm:text-5xl">{h.programTitle}</h2>
-          </div>
-          <div className="hidden gap-2 sm:flex">
-            <button
-              type="button"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-stone-300"
-              onClick={() => setProgram((i) => (i + programs.length - 1) % programs.length)}
-              aria-label={t('common.previousProgram')}
-            >
-              <ChevronLeft size={18} />
-            </button>
-            <button
-              type="button"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-stone-300"
-              onClick={() => setProgram((i) => (i + 1) % programs.length)}
-              aria-label={t('common.nextProgram')}
-            >
-              <ChevronRight size={18} />
-            </button>
-          </div>
-        </div>
-        <div className="mt-8 flex gap-6 border-b border-stone-300 text-xs font-bold uppercase tracking-wider">
-          {programs.map((p, i) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => setProgram(i)}
-              className={`pb-3 ${i === program ? 'border-b-2 border-red-600 text-red-600' : 'text-stone-500'}`}
-            >
-              {p.label}
-            </button>
-          ))}
-        </div>
-        <div className="mt-10 grid items-start gap-10 lg:grid-cols-2">
-          <div key={program} className="stage-swap preserve-3d grid grid-cols-2 gap-3">
-            <img
-              src={h.programImages[0]}
-              alt=""
-              className="col-span-2 h-56 w-full rounded-2xl object-cover shadow-md ring-1 ring-black/5"
-              style={
-                reduced
-                  ? undefined
-                  : { transform: `rotateX(${(1 - jp) * 18}deg) translateZ(${jp * 20}px)` }
-              }
-            />
-            <img
-              src={h.programImages[1]}
-              alt=""
-              className="h-36 w-full rounded-2xl object-cover shadow-md ring-1 ring-black/5"
-              style={
-                reduced
-                  ? undefined
-                  : { transform: `rotateY(${-16 + jp * 16}deg) translateX(${(1 - jp) * -20}px)` }
-              }
-            />
-            <img
-              src={h.programImages[2]}
-              alt=""
-              className="h-36 w-full rounded-2xl object-cover shadow-md ring-1 ring-black/5"
-              style={
-                reduced
-                  ? undefined
-                  : { transform: `rotateY(${16 - jp * 16}deg) translateX(${(1 - jp) * 20}px)` }
-              }
-            />
-          </div>
-          <div key={`copy-${program}`} className="stage-swap">
-            <h3 className="font-serif text-3xl font-semibold text-[#1A2B3C]">{stage.title}</h3>
-            <p className="mt-4 text-base leading-relaxed text-stone-600">{stage.body}</p>
-            <Link
-              to="/academics"
-              className="mt-8 inline-flex items-center gap-2 rounded-full bg-red-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-red-600/20"
-            >
-              {t('common.readMore')}
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-red-600">
-                <ArrowUpRight size={14} />
-              </span>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      <section ref={grow.ref} className="scene-3d mx-auto grid max-w-6xl items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-red-600">{h.whyEyebrow}</p>
-          <div className="mt-10 space-y-8">
-            {h.why.map((item, i) => (
-              <article
-                key={item.title}
-                style={
-                  reduced
-                    ? undefined
-                    : {
-                        transform: `rotateX(${(1 - Math.min(1, Math.max(0, gp * 1.3 - i * 0.14))) * 42}deg) translateY(${(1 - Math.min(1, Math.max(0, gp * 1.3 - i * 0.14))) * 24}px)`,
-                        opacity: 0.2 + Math.min(1, Math.max(0, gp * 1.3 - i * 0.14)) * 0.8,
-                      }
-                }
-              >
-                <h3 className="font-serif text-2xl font-semibold text-[#1A2B3C]">{item.title}</h3>
-                <p className="mt-2 text-base leading-relaxed text-stone-600">{item.body}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-        <img
-          src={h.growImage}
-          alt=""
-          className="mx-auto w-full max-w-md"
-          style={
-            reduced
-              ? undefined
-              : {
-                  transform: `rotateY(${-28 + gp * 36}deg) rotateX(${8 - gp * 8}deg) translateZ(${gp * 40}px)`,
-                }
-          }
-        />
-      </section>
-
-      <section ref={quotes.ref} className="scene-3d mx-auto max-w-6xl px-4 py-16 sm:px-6">
-        <div
-          className="flex items-start justify-between gap-6"
-          style={
-            reduced
-              ? undefined
-              : { transform: `rotateX(${(1 - qp) * 12}deg) translateZ(${qp * 20}px)` }
-          }
-        >
-          <div className="max-w-3xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-red-600">{h.quotesEyebrow}</p>
-            <h2 className="font-serif mt-3 text-4xl font-semibold text-[#1A2B3C] sm:text-5xl">{h.quotesTitle}</h2>
-            <div key={quote} className="quote-flip">
-              <p className="font-serif mt-8 text-7xl leading-none text-red-600/80">“</p>
-              <p className="font-serif -mt-4 text-xl leading-relaxed text-stone-700 sm:text-2xl">{currentQuote.text}</p>
-              <div className="mt-8 flex items-center gap-4">
-                <img src={h.quoteImage} alt="" className="h-14 w-14 rounded-full object-cover ring-2 ring-white shadow-md" />
-                <div>
-                  <p className="text-sm font-semibold text-[#1A2B3C]">{currentQuote.name}</p>
-                  <p className="text-xs font-medium uppercase tracking-wider text-red-600">{currentQuote.role}</p>
-                </div>
+              <SectionHeading eyebrow={h.whyEyebrow} tone="sky" title={t('home.whyTitle')} />
+              <div className="mt-10 space-y-5">
+                {h.why.map((item, i) => {
+                  const Icon = WHY_ICONS[i] ?? Heart;
+                  const tone = TONES[(i + 3) % TONES.length];
+                  return (
+                    <Reveal key={item.title} delayMs={i * 90}>
+                      <article className="flex gap-5 rounded-3xl bg-white p-6 shadow-sm">
+                        <span className={cn('flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-white', tone.solid, i === 1 && 'text-school-ink')}>
+                          <Icon size={26} />
+                        </span>
+                        <div>
+                          <h3 className="font-display text-xl font-semibold text-school-ink">{item.title}</h3>
+                          <p className="mt-1.5 text-base leading-relaxed text-stone-600">{item.body}</p>
+                        </div>
+                      </article>
+                    </Reveal>
+                  );
+                })}
               </div>
             </div>
-            <div className="mt-6 flex h-16 max-w-md items-center justify-center rounded-full bg-[#1A2B3C] text-white">
-              <Play size={22} fill="currentColor" />
-            </div>
+            <Reveal delayMs={120} className="relative">
+              <div className="relative mx-auto max-w-md rounded-[2.5rem] bg-white p-6 shadow-xl">
+                <img src={h.growImage} alt="" loading="lazy" className="w-full" />
+                <StarDoodle className="doodle-float absolute -right-4 -top-4 h-12 w-12 text-school-sun" />
+              </div>
+              <DotsDoodle className="absolute -bottom-6 -left-2 h-16 w-16 text-school-sky/40" />
+            </Reveal>
           </div>
-          <div className="hidden flex-col items-center gap-2 pt-16 md:flex">
-            <button type="button" onClick={() => setQuote((q) => (q + quotesList.length - 1) % quotesList.length)} aria-label={t('common.previous')}>
-              <ChevronUp />
-            </button>
-            {quotesList.map((_, i) => (
-              <button
-                key={i}
-                type="button"
-                className={`h-2 w-2 rounded-full ${i === quote ? 'bg-red-600' : 'bg-stone-300'}`}
-                onClick={() => setQuote(i)}
-                aria-label={t('common.quoteN', { n: i + 1 })}
-              />
+        </div>
+        <Wave fill="var(--color-school-sky-soft)" flip className="-mt-px" />
+      </section>
+
+      {/* ============================== QUICK LINKS ============================== */}
+      <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+        <SectionHeading align="center" eyebrow={t('home.quickEyebrow')} tone="sun" title={t('home.quickTitle')} />
+        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {h.cards.map((card, i) => {
+            const Icon = CARD_ICONS[i] ?? Building2;
+            const tone = TONES[i % TONES.length];
+            return (
+              <Reveal key={card.title} delayMs={i * 70} className="h-full">
+                <Link
+                  to={card.to}
+                  className="card-lift group flex h-full flex-col rounded-[2rem] border-2 border-stone-200/80 bg-white p-7 hover:border-transparent"
+                >
+                  <span className={cn('flex h-14 w-14 items-center justify-center rounded-2xl', tone.soft, tone.text)}>
+                    <Icon size={26} />
+                  </span>
+                  <h3 className="font-display mt-5 text-xl font-semibold text-school-ink">{card.title}</h3>
+                  <p className="mt-2 flex-1 text-base leading-relaxed text-stone-600">{card.body}</p>
+                  <span className={cn('mt-5 inline-flex items-center gap-1.5 text-base font-bold', tone.text)}>
+                    {card.link}
+                    <ArrowRight size={17} className="transition-transform group-hover:translate-x-1" />
+                  </span>
+                </Link>
+              </Reveal>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* ============================== NEWS ============================== */}
+      {news.length > 0 ? (
+        <section className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <SectionHeading eyebrow={t('home.newsEyebrow')} tone="maroon" title={t('home.newsTitle')} />
+            <Link to="/blog" className={btn.ghost}>
+              {t('home.allNews')}
+              <ArrowRight size={18} />
+            </Link>
+          </div>
+          <div className="mt-10 grid gap-6 md:grid-cols-3">
+            {news.map((post, i) => (
+              <Reveal key={post.slug} delayMs={i * 80} className="h-full">
+                <Link to={`/blog/${post.slug}`} className="group flex h-full flex-col overflow-hidden rounded-[2rem] bg-white shadow-sm ring-1 ring-stone-200/70">
+                  <div className="overflow-hidden">
+                    <img
+                      src={post.image}
+                      alt=""
+                      loading="lazy"
+                      className="aspect-[16/10] w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                  </div>
+                  <div className="flex flex-1 flex-col p-6">
+                    <div className="flex items-center gap-2 text-sm">
+                      <span className="rounded-full bg-school-maroon-soft px-3 py-0.5 font-bold text-school-maroon">
+                        {t(`blog.${post.category}`)}
+                      </span>
+                      <span className="text-stone-500">{date(post.date)}</span>
+                    </div>
+                    <h3 className="font-display mt-4 text-xl font-semibold leading-snug text-school-ink group-hover:text-school-maroon">
+                      {post.title}
+                    </h3>
+                    <p className="mt-2 line-clamp-3 flex-1 text-base leading-relaxed text-stone-600">{post.excerpt}</p>
+                  </div>
+                </Link>
+              </Reveal>
             ))}
-            <button type="button" onClick={() => setQuote((q) => (q + 1) % quotesList.length)} aria-label={t('common.next')}>
-              <ChevronDown />
-            </button>
+          </div>
+        </section>
+      ) : null}
+
+      {/* ============================== GALLERY ============================== */}
+      <section className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
+        <SectionHeading align="center" eyebrow={t('home.galleryEyebrow')} tone="leaf" title={t('home.galleryTitle')} />
+        <div className="mt-12 grid auto-rows-[150px] grid-cols-2 gap-4 sm:auto-rows-[190px] md:grid-cols-4">
+          {h.yearbookImages.map((src, i) => (
+            <Reveal
+              key={`${src}-${i}`}
+              delayMs={i * 60}
+              className={cn(i === 0 && 'row-span-2 md:col-span-2')}
+            >
+              <img
+                src={src}
+                alt=""
+                loading="lazy"
+                className={cn(
+                  'h-full w-full rounded-[1.75rem] object-cover shadow-md transition-transform duration-300 hover:scale-[1.02]',
+                  i % 2 === 0 ? 'hover:-rotate-1' : 'hover:rotate-1'
+                )}
+              />
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      {/* ============================== QUOTES ============================== */}
+      <section className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
+        <SectionHeading align="center" eyebrow={h.quotesEyebrow} tone="sky" title={h.quotesTitle} />
+        <div className="mt-12 grid gap-6 md:grid-cols-2">
+          {h.quotes.map((q, i) => (
+            <Reveal key={q.name} delayMs={i * 100}>
+              <figure className="relative h-full rounded-[2rem] bg-white p-8 shadow-sm ring-1 ring-stone-200/70">
+                <span className="font-display absolute -top-5 left-8 flex h-12 w-12 items-center justify-center rounded-2xl bg-school-sun text-4xl leading-none text-school-ink">
+                  “
+                </span>
+                <blockquote className="mt-4 text-lg leading-relaxed text-stone-700">{q.text}</blockquote>
+                <figcaption className="mt-6 flex items-center gap-3">
+                  <img
+                    src={h.faceImages[i] ?? h.quoteImage}
+                    alt=""
+                    loading="lazy"
+                    className="h-12 w-12 rounded-full object-cover ring-4 ring-school-sky-soft"
+                  />
+                  <span>
+                    <span className="block font-bold text-school-ink">{q.name}</span>
+                    <span className="text-sm font-semibold text-school-sky">{q.role}</span>
+                  </span>
+                </figcaption>
+              </figure>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      {/* ============================== JOIN / STEPS ============================== */}
+      <section className="px-4 pb-20 sm:px-6">
+        <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2.5rem] bg-school-maroon px-6 py-14 sm:px-12">
+          <SunDoodle className="absolute -right-10 -top-10 h-48 w-48 text-school-sun opacity-20" />
+          <StarDoodle className="doodle-float absolute bottom-10 left-8 h-8 w-8 text-school-sun" />
+          <div className="relative grid gap-12 lg:grid-cols-[1fr_1.3fr] lg:items-center">
+            <div>
+              <SectionHeading light tone="light" eyebrow={h.ctaEyebrow} title={h.ctaTitle} />
+              <p className="mt-4 text-lg text-white/80">{t('home.stepsTitle')}</p>
+              <Link to="/admissions" className={cn(btn.sun, 'mt-8')}>
+                {h.ctaButton}
+                <ArrowRight size={18} />
+              </Link>
+              <p className="mt-4 text-sm text-white/65">{h.ctaNote}</p>
+            </div>
+            <ol className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1">
+              {[1, 2, 3].map((n) => (
+                <li key={n} className="flex gap-4 rounded-3xl bg-white/10 p-5 ring-1 ring-white/15">
+                  <span className="font-display flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-school-sun text-xl font-semibold text-school-ink">
+                    {n}
+                  </span>
+                  <span>
+                    <span className="font-display block text-lg font-semibold text-white">{t(`home.step${n}t`)}</span>
+                    <span className="mt-1 block text-base leading-relaxed text-white/75">{t(`home.step${n}b`)}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
           </div>
         </div>
       </section>
 
-      <section ref={yearbook.ref} className="px-4 pb-16 sm:px-6">
-        <div className="scene-3d relative mx-auto max-w-6xl overflow-hidden rounded-[2.25rem] bg-gradient-to-br from-[#1A2B3C] to-[#12202c] px-6 pb-20 pt-16 text-center text-white shadow-[0_40px_80px_-36px_rgb(26_43_60_/_0.7)]">
-          <div className="mb-10 flex h-36 items-center justify-center sm:h-44">
-            {h.yearbookImages.map((src, i) => {
-              const raw = Math.min(1, Math.max(0, (yp - 0.08 - Math.abs(i - 2) * 0.04) / 0.42));
-              const settle = raw * raw * (3 - 2 * raw);
-              const wave = (1 - settle) * 38;
-              const lift = (i % 2 === 0 ? -1 : 1) * wave;
-              return (
-                <img
-                  key={`${src}-${i}`}
-                  src={src}
-                  alt=""
-                  className="yearbook-tile relative -ml-3 h-[4.5rem] w-14 rounded-xl object-cover shadow-lg ring-2 ring-white/15 sm:h-28 sm:w-20"
-                  style={
-                    reduced
-                      ? undefined
-                      : {
-                          transform: `translateY(${lift}px) rotateY(${(i - 2) * 12 * (1 - settle)}deg) translateZ(${(1 - settle) * 24}px)`,
-                        }
-                  }
-                />
-              );
-            })}
+      {/* ============================== VISIT ============================== */}
+      <section className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
+        <div className="grid gap-6 lg:grid-cols-[1fr_1.4fr]">
+          <div className="rounded-[2rem] bg-white p-8 shadow-sm ring-1 ring-stone-200/70">
+            <SectionHeading eyebrow={t('home.visitEyebrow')} tone="sun" title={t('home.visitTitle')} />
+            <p className="mt-4 text-base leading-relaxed text-stone-600">{t('home.visitBody')}</p>
+            <ul className="mt-7 space-y-4 text-base">
+              <li className="flex gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-school-maroon-soft text-school-maroon">
+                  <MapPin size={20} />
+                </span>
+                <span className="pt-2 font-semibold text-school-ink">{site.addressLine}</span>
+              </li>
+              <li className="flex gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-school-sky-soft text-school-sky">
+                  <Clock size={20} />
+                </span>
+                <span className="pt-2 font-semibold text-school-ink">{hours(site.hours)}</span>
+              </li>
+              <li className="flex gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-school-leaf-soft text-school-leaf">
+                  <Phone size={20} />
+                </span>
+                <a href={telHref(site.phone)} className="pt-2 font-semibold text-school-ink hover:text-school-maroon">
+                  {site.phone}
+                </a>
+              </li>
+            </ul>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <a href={telHref(site.phone)} className={btn.primary}>
+                <Phone size={18} />
+                {t('home.callNow')}
+              </a>
+              <a href={h.directionsUrl} target="_blank" rel="noreferrer" className={btn.ghost}>
+                {h.directionsLabel}
+              </a>
+            </div>
           </div>
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-red-400">{h.ctaEyebrow}</p>
-          <h2 className="font-serif mt-4 text-4xl font-semibold sm:text-5xl">{h.ctaTitle}</h2>
-          <Link
-            to="/admissions"
-            className="mt-8 inline-flex items-center gap-2 rounded-full bg-red-600 px-8 py-3.5 text-sm font-semibold text-white shadow-lg shadow-red-900/30 hover:bg-red-700"
-          >
-            {h.ctaButton}
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-red-600">
-              <ArrowUpRight size={14} />
-            </span>
-          </Link>
-          <p className="mt-4 text-xs text-white/50">{h.ctaNote}</p>
+          <div className="min-h-[320px] overflow-hidden rounded-[2rem] bg-school-sky-soft shadow-sm ring-1 ring-stone-200/70">
+            <iframe
+              title={t('home.mapTitle')}
+              src={mapSrc}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              className="h-full min-h-[320px] w-full border-0"
+            />
+          </div>
         </div>
       </section>
     </div>

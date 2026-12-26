@@ -1,7 +1,8 @@
 import axios from 'axios';
-import { Eye, EyeOff, GraduationCap } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { Crest, StarDoodle, SunDoodle } from '../components/site/kit';
 import { LanguageSwitch } from '../components/LanguageSwitch';
 import { useT } from '../hooks/useT';
 import { homePath } from '../lib/homePath';
@@ -59,35 +60,39 @@ export function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-stone-50 px-4">
-      <div className="w-full max-w-md">
-        <div className="mb-4 flex justify-end">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-school-paper px-4 py-10">
+      <SunDoodle className="absolute -right-10 -top-10 h-48 w-48 text-school-sun opacity-40" />
+      <StarDoodle className="doodle-float absolute bottom-16 left-[10%] h-10 w-10 text-school-sky" />
+      <div className="relative w-full max-w-md">
+        <div className="mb-6 flex items-center justify-between">
+          <Link to="/" className="inline-flex items-center gap-1.5 text-sm font-bold text-stone-600 hover:text-school-maroon">
+            <ArrowLeft size={16} />
+            {t('nav.home')}
+          </Link>
           <LanguageSwitch variant="light" />
         </div>
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-800 text-white">
-          <GraduationCap size={22} />
-        </div>
-        <p className="mt-4 text-center text-sm font-semibold tracking-tight text-stone-900">DT Academy</p>
-        <h1 className="mt-1 text-center text-2xl font-semibold tracking-tight text-stone-900">{t('login.title')}</h1>
-        <p className="mt-2 text-center text-sm text-stone-500">{t('login.hint')}</p>
+        <Crest className="mx-auto h-16 w-16" />
+        <p className="font-display mt-4 text-center text-lg font-semibold text-school-maroon">DT Academy</p>
+        <h1 className="font-display mt-1 text-center text-3xl font-semibold text-school-ink">{t('login.title')}</h1>
+        <p className="mt-2 text-center text-base text-stone-600">{t('login.hint')}</p>
 
         <form
           onSubmit={onSubmit}
-          className="mt-8 rounded-3xl border border-stone-200 bg-white p-6"
+          className="mt-8 rounded-[2rem] bg-white p-7 shadow-sm ring-1 ring-stone-200/70"
         >
-          <label className="block text-sm font-medium text-stone-700">{t('login.email')}</label>
+          <label className="block text-sm font-bold text-school-ink">{t('login.email')}</label>
           <input
-            className="mt-1.5 w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm outline-none focus:border-teal-700"
+            className="mt-1.5 w-full rounded-2xl border-2 border-stone-200 px-4 py-3 text-base outline-none focus:border-school-sky"
             placeholder={t('login.emailPh')}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             autoComplete="username"
           />
-          <label className="mt-4 block text-sm font-medium text-stone-700">{t('login.password')}</label>
+          <label className="mt-5 block text-sm font-bold text-school-ink">{t('login.password')}</label>
           <div className="relative mt-1.5">
             <input
               type={showPassword ? 'text' : 'password'}
-              className="w-full rounded-xl border border-stone-200 py-2.5 pl-3 pr-11 text-sm outline-none focus:border-teal-700"
+              className="w-full rounded-2xl border-2 border-stone-200 py-3 pl-4 pr-12 text-base outline-none focus:border-school-sky"
               placeholder={t('login.passwordPh')}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -103,11 +108,11 @@ export function LoginPage() {
               {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
-          {error ? <p className="mt-3 text-sm text-red-600">{error}</p> : null}
+          {error ? <p className="mt-3 text-sm font-semibold text-school-maroon">{error}</p> : null}
           <button
             type="submit"
             disabled={busy}
-            className="mt-6 w-full rounded-full bg-teal-800 px-3 py-2.5 text-sm font-medium text-white hover:bg-teal-900 disabled:opacity-60"
+            className="mt-6 w-full rounded-full bg-school-maroon px-3 py-3 text-base font-bold text-white hover:bg-school-maroon-dark disabled:opacity-60"
           >
             {busy ? t('login.signingIn') : t('common.continue')}
           </button>

@@ -1,39 +1,371 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Bell, ChevronDown, Clock, GraduationCap, MapPin, Phone } from 'lucide-react';
+import { ArrowUp, Bell, ChevronDown, Clock, GraduationCap, MapPin, Menu, Phone, X } from 'lucide-react';
 import { DEFAULT_SITE_CONTENT } from '@dt-academy/types';
 import { useAuthStore } from '../../store/authStore';
 import { homePath } from '../../lib/homePath';
+import { cn } from '../../lib/utils';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { useLocalizedSite } from '../../hooks/useLocalizedSite';
 import { useFormat } from '../../hooks/useFormat';
 import { useT } from '../../hooks/useT';
 import { LanguageSwitch } from '../LanguageSwitch';
+import { btn, Crest, StarDoodle, SunDoodle, Wave } from '../site/kit';
 import { isFamilyRole, NAV as ROLE_NAV } from './nav';
 
 const PUBLIC_NAV = [
   { to: '/', labelKey: 'nav.home', end: true },
   { to: '/about', labelKey: 'nav.about' },
-  { to: '/service', labelKey: 'nav.service' },
-  { to: '/blog', labelKey: 'nav.blog' },
-  { to: '/posts', labelKey: 'nav.challenges' },
+  { to: '/academics', labelKey: 'nav.academics' },
+  { to: '/admissions', labelKey: 'nav.admissions' },
+  { to: '/blog', labelKey: 'nav.news' },
   { to: '/contact', labelKey: 'nav.contact' },
-  { to: '/faq', labelKey: 'nav.faq' },
 ];
 
+const MORE_LINKS = [
+  { to: '/faq', labelKey: 'nav.faq' },
+  { to: '/service', labelKey: 'nav.services' },
+  { to: '/posts', labelKey: 'nav.challenges' },
+];
+
+function telHref(phone: string) {
+  return `tel:${phone.replace(/[^\d+]/g, '')}`;
+}
+
 export function WebsiteLayout() {
+  const { pathname } = useLocation();
+  const isPortal = pathname.startsWith('/portal');
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
+  return (
+    <div className={cn('flex min-h-screen flex-col', isPortal ? 'bg-slate-50 text-slate-800' : 'bg-school-paper text-school-ink')}>
+      {isPortal ? <PortalHeader /> : <PublicHeader />}
+      <main id="main" className="flex-1">
+        <Outlet />
+      </main>
+      {isPortal ? null : <PublicFooter />}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Public website header                                               */
+/* ------------------------------------------------------------------ */
+
+function PublicHeader() {
   const t = useT();
   const { hours } = useFormat();
+  const { pathname } = useLocation();
+  const user = useAuthStore((s) => s.user);
+  const logout = useAuthStore((s) => s.logout);
+  const navigate = useNavigate();
+  const { data: site = DEFAULT_SITE_CONTENT } = useLocalizedSite();
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => setOpen(false), [pathname]);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    document.body.style.overflow = open ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [open]);
+
+  const accountLinks = user ? (
+    <>
+      <Link to={homePath(user.role)} className="font-bold hover:underline">
+        {t('common.dashboard')}
+      </Link>
+      <button
+        type="button"
+        className="font-semibold opacity-80 hover:opacity-100"
+        onClick={() => {
+          logout();
+          navigate('/login');
+        }}
+      >
+        {t('common.signOut')}
+      </button>
+    </>
+  ) : (
+    <Link to="/login" className="font-bold hover:underline">
+      {t('nav.familyStaffLogin')}
+    </Link>
+  );
+
+  return (
+    <>
+      <a
+        href="#main"
+        className="sr-only z-[60] rounded-full bg-school-sun px-4 py-2 font-bold text-school-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+      >
+        {t('site.skip')}
+      </a>
+
+      {/* Utility bar */}
+      <div className="bg-school-maroon-dark text-[13px] text-white/90">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2 sm:px-6">
+          <div className="flex min-w-0 items-center gap-5">
+            <a href={telHref(site.phone)} className="flex shrink-0 items-center gap-1.5 font-bold hover:text-white">
+              <Phone size={14} className="text-school-sun" />
+              {site.phone}
+            </a>
+            <span className="hidden items-center gap-1.5 md:flex">
+              <Clock size={14} className="text-school-sun" />
+              {hours(site.hours)}
+            </span>
+            <span className="hidden items-center gap-1.5 truncate lg:flex">
+              <MapPin size={14} className="text-school-sun" />
+              {site.addressLine}
+            </span>
+          </div>
+          <div className="flex shrink-0 items-center gap-4">
+            <span className="hidden items-center gap-4 sm:flex">{accountLinks}</span>
+            <LanguageSwitch variant="dark" />
+          </div>
+        </div>
+      </div>
+
+      {/* Main bar */}
+      <header
+        className={cn(
+          'sticky top-0 z-40 transition-[background-color,box-shadow] duration-300',
+          scrolled ? 'bg-white/95 shadow-[0_8px_30px_-18px_rgb(34_32_46/0.35)] backdrop-blur' : 'bg-school-paper'
+        )}
+      >
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+          <Link to="/" className="flex items-center gap-3" aria-label={site.schoolName}>
+            <Crest className="h-12 w-12 shrink-0" />
+            <span className="leading-tight">
+              <span className="font-display block whitespace-nowrap text-xl font-semibold text-school-maroon">{site.schoolName}</span>
+              <span className="block whitespace-nowrap text-xs font-bold text-stone-500 lg:hidden xl:block">
+                {site.home?.heroLine ?? 'KG – Grade 8'} · {site.city}
+              </span>
+            </span>
+          </Link>
+
+          <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
+            {PUBLIC_NAV.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={({ isActive }) =>
+                  cn(
+                    'whitespace-nowrap rounded-full px-3 py-2 text-[15px] font-bold transition-colors xl:px-4',
+                    isActive ? 'bg-school-maroon-soft text-school-maroon' : 'text-stone-600 hover:bg-white hover:text-school-ink'
+                  )
+                }
+              >
+                {t(item.labelKey)}
+              </NavLink>
+            ))}
+          </nav>
+
+          <div className="flex items-center gap-2">
+            <Link to="/admissions" className={cn(btn.sun, 'hidden px-5 py-2.5 sm:inline-flex')}>
+              {t('site.applyNow')}
+            </Link>
+            <button
+              type="button"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-school-maroon text-white lg:hidden"
+              aria-expanded={open}
+              aria-controls="mobile-menu"
+              aria-label={t('site.openMenu')}
+              onClick={() => setOpen((v) => !v)}
+            >
+              <Menu size={22} />
+            </button>
+          </div>
+        </div>
+
+      </header>
+
+      {/* Mobile menu (outside the header so its blur cannot trap the fixed overlay) */}
+      {open ? (
+        <div
+          id="mobile-menu"
+          role="dialog"
+          aria-modal="true"
+          aria-label={t('site.openMenu')}
+          className="fixed inset-0 z-50 overflow-y-auto bg-school-maroon lg:hidden"
+        >
+          <SunDoodle className="pointer-events-none absolute -right-8 bottom-24 h-40 w-40 text-school-sun opacity-20" />
+          <div className="relative flex items-center justify-between px-4 py-3">
+            <Link to="/" className="flex items-center gap-3 text-white">
+              <Crest className="h-12 w-12" light />
+              <span className="font-display text-xl font-semibold">{site.schoolName}</span>
+            </Link>
+            <button
+              type="button"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-school-maroon"
+              aria-label={t('site.closeMenu')}
+              onClick={() => setOpen(false)}
+            >
+              <X size={22} />
+            </button>
+          </div>
+          <nav className="relative flex flex-col gap-1 px-5 pb-10 pt-2" aria-label="Main">
+            {PUBLIC_NAV.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={({ isActive }) =>
+                  cn(
+                    'font-display rounded-2xl px-4 py-3 text-2xl font-semibold',
+                    isActive ? 'bg-white text-school-maroon' : 'text-white hover:bg-white/10'
+                  )
+                }
+              >
+                {t(item.labelKey)}
+              </NavLink>
+            ))}
+            <div className="mt-4 flex flex-wrap gap-2 px-2">
+              {MORE_LINKS.map((item) => (
+                <Link key={item.to} to={item.to} className="rounded-full bg-white/10 px-4 py-2 text-sm font-bold text-white">
+                  {t(item.labelKey)}
+                </Link>
+              ))}
+            </div>
+            <div className="mt-6 grid gap-3 px-2">
+              <Link to="/admissions" className={btn.sun}>
+                {t('site.applyNow')}
+              </Link>
+              <a href={telHref(site.phone)} className={btn.light}>
+                <Phone size={18} />
+                {t('site.callUs')} · {site.phone}
+              </a>
+            </div>
+            <div className="mt-6 flex items-center gap-4 px-3 text-sm text-white/90">{accountLinks}</div>
+          </nav>
+        </div>
+      ) : null}
+    </>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Public website footer                                               */
+/* ------------------------------------------------------------------ */
+
+function PublicFooter() {
+  const t = useT();
+  const { hours } = useFormat();
+  const { data: site = DEFAULT_SITE_CONTENT } = useLocalizedSite();
+  const year = new Date().getFullYear();
+
+  return (
+    <footer className="relative mt-auto text-white">
+      <Wave fill="var(--color-school-maroon)" className="-mb-px" />
+      <div className="relative overflow-hidden bg-school-maroon">
+        <StarDoodle className="doodle-float absolute right-[12%] top-8 h-8 w-8 text-school-sun" />
+        <SunDoodle className="absolute -bottom-10 -left-10 h-44 w-44 text-school-sun opacity-15" />
+        <div className="relative mx-auto grid max-w-7xl gap-10 px-4 pb-12 pt-6 sm:px-6 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.3fr]">
+          <div>
+            <Link to="/" className="flex items-center gap-3">
+              <Crest className="h-14 w-14" light />
+              <span className="font-display text-2xl font-semibold">{site.schoolName}</span>
+            </Link>
+            <p className="mt-4 max-w-xs text-base leading-relaxed text-white/80">{site.footerBlurb}</p>
+            <p className="font-display mt-5 inline-block rounded-2xl bg-white/10 px-4 py-2 text-lg font-medium text-school-sun">
+              “{t('common.motto')}”
+            </p>
+          </div>
+          <FooterList title={t('footer.explore')} links={PUBLIC_NAV} />
+          <FooterList
+            title={t('footer.admissions')}
+            links={[{ to: '/admissions', labelKey: 'nav.howToApply' }, ...MORE_LINKS, { to: '/login', labelKey: 'nav.familyStaffLogin' }]}
+          />
+          <div>
+            <p className="font-display text-lg font-semibold text-school-sun">{t('footer.visit')}</p>
+            <ul className="mt-4 space-y-3 text-base text-white/85">
+              <li className="flex gap-3">
+                <MapPin size={18} className="mt-1 shrink-0 text-school-sun" />
+                {site.addressLine}
+              </li>
+              <li>
+                <a href={telHref(site.phone)} className="flex gap-3 hover:text-white">
+                  <Phone size={18} className="mt-1 shrink-0 text-school-sun" />
+                  {site.phone}
+                </a>
+              </li>
+              <li className="flex gap-3">
+                <Clock size={18} className="mt-1 shrink-0 text-school-sun" />
+                {hours(site.hours)}
+              </li>
+            </ul>
+            <a
+              href={site.home?.directionsUrl}
+              target="_blank"
+              rel="noreferrer"
+              className={cn(btn.light, 'mt-6 px-5 py-2.5 text-sm')}
+            >
+              <MapPin size={16} />
+              {site.home?.directionsLabel}
+            </a>
+          </div>
+        </div>
+        <div className="relative border-t border-white/15">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-5 text-sm text-white/70 sm:px-6">
+            <p>{t('footer.copyright', { year: String(year) })}</p>
+            <button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              className="inline-flex items-center gap-1.5 font-bold text-white/85 hover:text-white"
+            >
+              <ArrowUp size={16} />
+              {t('footer.backToTop')}
+            </button>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+function FooterList({ title, links }: { title: string; links: { to: string; labelKey: string }[] }) {
+  const t = useT();
+  return (
+    <div>
+      <p className="font-display text-lg font-semibold text-school-sun">{title}</p>
+      <ul className="mt-4 space-y-2.5 text-base text-white/85">
+        {links.map((item) => (
+          <li key={item.to}>
+            <Link to={item.to} className="hover:text-white hover:underline">
+              {t(item.labelKey)}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Family portal header (signed-in parents and students)               */
+/* ------------------------------------------------------------------ */
+
+function PortalHeader() {
+  const t = useT();
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
   const navigate = useNavigate();
   const [profileOpen, setProfileOpen] = useState(false);
   const profileRef = useRef<HTMLDivElement>(null);
-  const { pathname } = useLocation();
-  const isPortal = pathname.startsWith('/portal');
-  const { data: site = DEFAULT_SITE_CONTENT } = useLocalizedSite();
   const headerNav =
-    isPortal && user && isFamilyRole(user.role)
+    user && isFamilyRole(user.role)
       ? ROLE_NAV[user.role].map((item) => ({ to: item.to, labelKey: item.labelKey, end: item.end }))
       : PUBLIC_NAV;
   const initials = user?.name
@@ -52,215 +384,97 @@ export function WebsiteLayout() {
   }, []);
 
   return (
-    <div className="flex min-h-screen flex-col bg-white text-stone-800">
-      <header
-        className={
-            isPortal
-            ? 'sticky top-0 z-40 border-b border-slate-200/80 bg-white text-slate-800'
-            : 'sticky top-0 z-40 border-b border-white/10 bg-[#1A2B3C]/95 text-white backdrop-blur-md'
-        }
-      >
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <Link to={isPortal && user ? homePath(user.role) : '/'} className="flex items-center gap-2.5">
-            <span
-              className={
-                isPortal
-                  ? 'flex h-8 w-8 items-center justify-center rounded-md bg-teal-800 text-white'
-                  : 'flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#1A2B3C]'
-              }
-            >
-              <GraduationCap size={18} />
-            </span>
-            <span className="font-semibold tracking-tight">DT-Academy</span>
-          </Link>
-          <nav
-            className={
-              isPortal
-                ? 'hidden items-center gap-6 text-sm font-medium text-stone-500 lg:flex'
-                : 'hidden items-center gap-6 text-xs font-semibold uppercase tracking-wide text-white/80 lg:flex'
-            }
-          >
-            {headerNav.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.end}
-                className={({ isActive }) =>
-                  isPortal
-                    ? isActive
-                      ? 'text-stone-900'
-                      : 'hover:text-stone-800'
-                    : `nav-link ${isActive ? 'text-white' : 'hover:text-white'}`
-                }
-              >
-                {t(item.labelKey)}
-              </NavLink>
-            ))}
-          </nav>
-          <div className="flex items-center gap-3">
-            <LanguageSwitch variant={isPortal ? 'light' : 'dark'} />
-            {user ? (
-              <>
-                {isPortal ? (
-                  <button
-                    type="button"
-                    className="rounded-full p-2 text-stone-500 hover:bg-white hover:text-stone-800"
-                    aria-label={t('common.notifications')}
-                    onClick={() => navigate('/portal/dashboard')}
-                  >
-                    <Bell size={18} />
-                  </button>
-                ) : (
-                  <Link to={homePath(user.role)} className="text-xs font-semibold uppercase tracking-wide text-white/90 hover:text-white">
-                    {t('common.dashboard')}
-                  </Link>
-                )}
-                <div className="relative" ref={profileRef}>
-                  <button
-                    type="button"
-                    className={
-                      isPortal
-                        ? 'flex items-center gap-2 rounded-full py-0.5 pl-0.5 pr-2 hover:bg-white'
-                        : 'rounded-full ring-offset-2 ring-offset-[#1A2B3C] focus:outline-none focus:ring-2 focus:ring-white/50'
-                    }
-                    aria-expanded={profileOpen}
-                    aria-haspopup="menu"
-                    aria-label={t('common.accountMenu')}
-                    onClick={() => setProfileOpen((open) => !open)}
-                  >
-                    <Avatar className="h-8 w-8">
-                      <AvatarFallback className={isPortal ? 'bg-stone-200 text-[10px] font-semibold text-stone-700' : 'bg-teal-700 text-[10px] text-white'}>
-                        {initials || 'U'}
-                      </AvatarFallback>
-                    </Avatar>
-                    {isPortal ? (
-                      <>
-                        <span className="hidden max-w-[9rem] truncate text-sm font-medium text-stone-800 sm:inline">{user.name}</span>
-                        <ChevronDown size={14} className="hidden text-stone-400 sm:block" />
-                      </>
-                    ) : null}
-                  </button>
-                  {profileOpen ? (
-                    <div
-                      role="menu"
-                      className="absolute right-0 mt-2 w-48 overflow-hidden rounded-xl border border-stone-200 bg-white py-1 text-stone-800 shadow-lg"
-                    >
-                      <p className="truncate px-3 py-2 text-xs text-stone-500">{user.name}</p>
-                      <button
-                        type="button"
-                        role="menuitem"
-                        className="w-full px-3 py-2 text-left text-sm font-medium hover:bg-stone-50"
-                        onClick={() => {
-                          setProfileOpen(false);
-                          logout();
-                          navigate('/login');
-                        }}
-                      >
-                        {t('common.signOut')}
-                      </button>
-                    </div>
-                  ) : null}
-                </div>
-              </>
-            ) : (
-              <Link
-                to="/login"
-                className="rounded-full bg-white px-4 py-2 text-xs font-semibold uppercase tracking-wide text-[#1A2B3C] hover:bg-stone-100"
-              >
-                {t('common.signIn')}
-              </Link>
-            )}
-          </div>
-        </div>
-        <nav
-          className={`flex gap-1 overflow-x-auto px-4 py-2 lg:hidden ${isPortal ? 'border-t border-stone-200/80' : 'border-t border-white/10'}`}
-        >
+    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white text-slate-800">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+        <Link to={user ? homePath(user.role) : '/'} className="flex items-center gap-2.5">
+          <Crest className="h-9 w-9" />
+          <span className="font-display text-lg font-semibold text-school-maroon">DT Academy</span>
+        </Link>
+        <nav className="hidden items-center gap-6 text-sm font-semibold text-stone-500 lg:flex">
           {headerNav.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
               end={item.end}
-              className={({ isActive }) =>
-                isPortal
-                  ? `shrink-0 rounded-full px-3 py-1 text-[11px] font-semibold ${isActive ? 'bg-[#1A2B3C] text-white' : 'text-stone-600'}`
-                  : `shrink-0 rounded-full px-3 py-1 text-[11px] font-semibold uppercase ${isActive ? 'bg-white text-[#1A2B3C]' : 'text-white/80'}`
-              }
+              className={({ isActive }) => (isActive ? 'text-school-maroon' : 'hover:text-stone-800')}
             >
               {t(item.labelKey)}
             </NavLink>
           ))}
         </nav>
-      </header>
-      <main className={`min-h-[70vh] flex-1 ${isPortal ? 'bg-slate-50' : ''}`}>
-        <Outlet />
-      </main>
-      {isPortal ? null : (
-      <footer className="bg-[#1A2B3C] text-white">
-        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 lg:grid-cols-4">
-          <div>
-            <Link to="/" className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#1A2B3C]">
-                <GraduationCap size={18} />
-              </span>
-              <span className="font-semibold tracking-tight">DT-Academy</span>
+        <div className="flex items-center gap-3">
+          <LanguageSwitch variant="light" />
+          {user ? (
+            <>
+              <button
+                type="button"
+                className="rounded-full p-2 text-stone-500 hover:bg-slate-100 hover:text-stone-800"
+                aria-label={t('common.notifications')}
+                onClick={() => navigate('/portal/dashboard')}
+              >
+                <Bell size={18} />
+              </button>
+              <div className="relative" ref={profileRef}>
+                <button
+                  type="button"
+                  className="flex items-center gap-2 rounded-full py-0.5 pl-0.5 pr-2 hover:bg-slate-100"
+                  aria-expanded={profileOpen}
+                  aria-haspopup="menu"
+                  aria-label={t('common.accountMenu')}
+                  onClick={() => setProfileOpen((v) => !v)}
+                >
+                  <Avatar className="h-8 w-8">
+                    <AvatarFallback className="bg-school-maroon-soft text-[10px] font-bold text-school-maroon">
+                      {initials || 'U'}
+                    </AvatarFallback>
+                  </Avatar>
+                  <span className="hidden max-w-[9rem] truncate text-sm font-semibold text-stone-800 sm:inline">{user.name}</span>
+                  <ChevronDown size={14} className="hidden text-stone-400 sm:block" />
+                </button>
+                {profileOpen ? (
+                  <div
+                    role="menu"
+                    className="absolute right-0 mt-2 w-48 overflow-hidden rounded-xl border border-stone-200 bg-white py-1 text-stone-800 shadow-lg"
+                  >
+                    <p className="truncate px-3 py-2 text-xs text-stone-500">{user.name}</p>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="w-full px-3 py-2 text-left text-sm font-medium hover:bg-stone-50"
+                      onClick={() => {
+                        setProfileOpen(false);
+                        logout();
+                        navigate('/login');
+                      }}
+                    >
+                      {t('common.signOut')}
+                    </button>
+                  </div>
+                ) : null}
+              </div>
+            </>
+          ) : (
+            <Link to="/login" className="inline-flex items-center gap-1.5 text-sm font-bold text-school-maroon">
+              <GraduationCap size={16} />
+              {t('common.signIn')}
             </Link>
-            <p className="mt-4 text-sm leading-relaxed text-white/60">{site.footerBlurb}</p>
-          </div>
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-red-400">{t('footer.explore')}</p>
-            <ul className="mt-4 space-y-2 text-sm text-white/70">
-              {PUBLIC_NAV.map((item) => (
-                <li key={item.to}>
-                  <Link to={item.to} className="hover:text-white">
-                    {t(item.labelKey)}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-red-400">{t('footer.admissions')}</p>
-            <ul className="mt-4 space-y-2 text-sm text-white/70">
-              <li>
-                <Link to="/admissions" className="hover:text-white">
-                  {t('nav.howToApply')}
-                </Link>
-              </li>
-              <li>
-                <Link to="/academics" className="hover:text-white">
-                  {t('nav.academics')}
-                </Link>
-              </li>
-              <li>
-                <Link to="/login" className="hover:text-white">
-                  {t('nav.familyStaffLogin')}
-                </Link>
-              </li>
-            </ul>
-          </div>
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-red-400">{t('footer.visit')}</p>
-            <ul className="mt-4 space-y-3 text-sm text-white/70">
-              <li className="flex gap-2">
-                <MapPin size={16} className="mt-0.5 shrink-0 text-red-400" />
-                {site.addressLine}
-              </li>
-              <li className="flex gap-2">
-                <Phone size={16} className="mt-0.5 shrink-0 text-red-400" />
-                {site.phone}
-              </li>
-              <li className="flex gap-2">
-                <Clock size={16} className="mt-0.5 shrink-0 text-red-400" />
-                {hours(site.hours)}
-              </li>
-            </ul>
-          </div>
+          )}
         </div>
-        <div className="border-t border-white/10 px-4 py-5 text-center text-xs text-white/45 sm:px-6">
-          {t('footer.copyright')}
-        </div>
-      </footer>
-      )}
-    </div>
+      </div>
+      <nav className="flex gap-1 overflow-x-auto border-t border-stone-200/80 px-4 py-2 lg:hidden">
+        {headerNav.map((item) => (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            end={item.end}
+            className={({ isActive }) =>
+              cn('shrink-0 rounded-full px-3 py-1.5 text-sm font-semibold', isActive ? 'bg-school-maroon text-white' : 'text-stone-600')
+            }
+          >
+            {t(item.labelKey)}
+          </NavLink>
+        ))}
+      </nav>
+    </header>
   );
 }

@@ -595,13 +595,13 @@ export const DEFAULT_SITE_COPY_AM: ISiteLocaleCopy = {
   heroTagline: 'ችሎታን ወደ ሕይወት',
   heroTitle: 'ዲቲ አካዳሚ',
   heroBlurb:
-    'ከኬጂ እስከ 8ኛ ክፍል · ደብረ ታቦር፣ ኢትዮጵያ · ወደ 2,000 ተማሪዎች። ምዝገባ በቢሮ ነው። የህዝብ ምዝገባ የለም።',
+    'በደብረ ታቦር ወደ 2,000 ልጆች ከአሳቢ መምህራን ጋር የሚማሩበት፣ የሚጫወቱበትና የሚያድጉበት አስደሳች ከኬጂ እስከ 8ኛ ክፍል ትምህርት ቤት።',
   welcomeBody:
-    'ቡድናችን ለሚያስብ ክፍል፣ ሙያዊ ሠራተኞች እና ትምህርት ቤቱ እንዴት እንደሚሠራ ለሚያውቁ ወላጆች ቁርጠኛ ነው። ከኬጂ እስከ 8ኛ ክፍል በአንድ መዝገብ። ዳይሬክተሩ ውጤቶችን ይፈርማል። ልጁ ሲቀበል ቤተሰቦች መግቢያ ያገኛሉ።',
+    'በዲቲ አካዳሚ እያንዳንዱ ልጅ ይታወቃል፣ ደህንነቱ ይጠበቃል፣ ይበረታታል። መምህራኖቻችን በንባብ፣ በሂሳብና በመልካም ሥነ ምግባር ጠንካራ መሠረት ይገነባሉ፤ ከኬጂ የመጀመሪያ ቀን እስከ 8ኛ ክፍል የመጨረሻ ቀን ድረስ ከቤተሰቦች ጋር በቅርበት እንሠራለን።',
   aboutBody:
-    'ዲቲ አካዳሚ በደብረ ታቦር፣ ኢትዮጵያ የተዘጋ ከኬጂ እስከ 8ኛ ክፍል ትምህርት ቤት ነው። ለተመዘገቡ ቤተሰቦች እንኖራለን፣ እንደ የህዝብ ገበያ አይደለም። የዳይሬክተር ቢሮ እያንዳንዱን ልጅ ይቀበላል፤ መምህራን ክፍሉን ይይዛሉ፤ ወላጆች በቅበላ ጊዜ የሚሰጥ የቤተሰብ መግቢያ በኩል የትምህርት ቤት ሕይወትን ያያሉ።',
+    'ዲቲ አካዳሚ በደብረ ታቦር፣ ኢትዮጵያ ወደ 2,000 ልጆችን የሚያገለግል ከኬጂ እስከ 8ኛ ክፍል ትምህርት ቤት ነው። እያንዳንዱ ልጅ ሊያበራ እንደሚችል እናምናለን። መምህራኖቻችን ጠንካራ ትምህርትን ከእንክብካቤና ከመልካም እሴቶች ጋር ያጣምራሉ፤ ቢሮአችንም ቤተሰቦች የልጃቸውን ሁኔታ ሁልጊዜ እንዲያውቁ ከወላጆች ጋር በቅርበት ይሠራል።',
   footerBlurb:
-    'ከኬጂ እስከ 8ኛ ክፍል በደብረ ታቦር፣ ኢትዮጵያ። ወደ 2,000 ተማሪዎች። ቢሮው እያንዳንዱን ልጅ ይቀበላል። የህዝብ ምዝገባ የለም።',
+    'በደብረ ታቦር፣ ኢትዮጵያ የሚገኝ አስደሳች ከኬጂ እስከ 8ኛ ክፍል ትምህርት ቤት። እያንዳንዱ ልጅ ይታወቃል፣ ይበረታታል።',
 };
 
 const COPY_AM_KEYS: (keyof ISiteLocaleCopy)[] = [
@@ -653,13 +653,13 @@ export const DEFAULT_SITE_CONTENT: ISiteContent = {
   heroTagline: 'Bringing talent to life',
   heroTitle: 'DT Academy',
   heroBlurb:
-    'Kindergarten to Grade 8 · Debre Tabor, Ethiopia · About 2,000 students. Enrolment is by the office. There is no public sign-up.',
+    'A joyful Kindergarten to Grade 8 school in Debre Tabor, where about 2,000 children learn, play and grow with caring teachers.',
   welcomeBody:
-    'Our team is committed to a caring classroom, professional staff, and parents who know how the school actually runs. Kindergarten through Grade 8 on one roll. The Director signs grades. Families receive a login when the child is admitted.',
+    'At DT Academy, every child is known, safe and encouraged. Our teachers build strong foundations in reading, mathematics and good character, and we work closely with families at every step — from the first day of Kindergarten to the last day of Grade 8.',
   aboutBody:
-    'DT Academy is a closed Kindergarten to Grade 8 school in Debre Tabor, Ethiopia. We exist for enrolled families, not as a public marketplace. The Director’s office admits each child; teachers hold the classroom; parents see school life through a family login issued at admission.',
+    'DT Academy is a Kindergarten to Grade 8 school in Debre Tabor, Ethiopia, serving about 2,000 children. We believe every child can shine. Our teachers combine strong academics with care and good values, and our office works closely with parents so that families always know how their child is doing.',
   footerBlurb:
-    'Kindergarten to Grade 8 in Debre Tabor, Ethiopia. About 2,000 students. The office admits every child. There is no public sign-up.',
+    'A joyful Kindergarten to Grade 8 school in Debre Tabor, Ethiopia, where every child is known and encouraged.',
   home: DEFAULT_HOME_PAGE,
   copyAm: DEFAULT_SITE_COPY_AM,
   homeAm: DEFAULT_HOME_PAGE_AM,
