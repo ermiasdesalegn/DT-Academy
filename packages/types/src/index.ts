@@ -765,8 +765,16 @@ export {
   mergeHomePage,
   parseStatCount,
 } from './homePage';
-export type { IAlumniPage, IAlumniStory, IParentDownload, IParentInfo, ISupplyList } from './communityPages';
-export { DEFAULT_ALUMNI_PAGE, DEFAULT_PARENT_INFO, listLines, mergeAlumniPage, mergeParentInfo } from './communityPages';
+export type { IAlumniPage, IAlumniStory, IGuessRound, IParentDownload, IParentInfo, ISupplyList } from './communityPages';
+export {
+  DEFAULT_ALUMNI_PAGE,
+  DEFAULT_PARENT_INFO,
+  emptyGuessRound,
+  listLines,
+  mergeAlumniPage,
+  mergeParentInfo,
+  visibleGuessRounds,
+} from './communityPages';
 export {
   BLOG_CATEGORIES,
   BLOG_CATEGORY_VALUES,

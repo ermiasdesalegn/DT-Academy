@@ -18,11 +18,37 @@ export interface IAlumniStory {
   photo: string;
 }
 
+/**
+ * One week of the "Guess who?" game: a childhood photo and clues, then the answer.
+ * The first round in the list is this week's; other rounds show only once revealed.
+ */
+export interface IGuessRound {
+  /** Staff confirm the person (or their parent, if under 18) agreed. Rounds without it never show. */
+  consent: boolean;
+  childPhoto: string;
+  clue: string;
+  clueAm: string;
+  /** Optional second clue, usually added mid-week. */
+  clue2: string;
+  clue2Am: string;
+  revealed: boolean;
+  name: string;
+  classOf: string;
+  now: string;
+  nowAm: string;
+  story: string;
+  storyAm: string;
+  nowPhoto: string;
+}
+
 export interface IAlumniPage {
   /** Optional page intro; empty uses the built-in text. */
   intro: string;
   introAm: string;
   stories: IAlumniStory[];
+  /** Where people guess and talk: a Telegram group or a Facebook group. Empty falls back to the Telegram channel link. */
+  communityUrl: string;
+  rounds: IGuessRound[];
 }
 
 /** The supply list for one grade or group of grades. */
@@ -55,7 +81,36 @@ export const DEFAULT_ALUMNI_PAGE: IAlumniPage = {
   intro: '',
   introAm: '',
   stories: [],
+  communityUrl: '',
+  rounds: [],
 };
+
+export function emptyGuessRound(): IGuessRound {
+  return {
+    consent: false,
+    childPhoto: '',
+    clue: '',
+    clueAm: '',
+    clue2: '',
+    clue2Am: '',
+    revealed: false,
+    name: '',
+    classOf: '',
+    now: '',
+    nowAm: '',
+    story: '',
+    storyAm: '',
+    nowPhoto: '',
+  };
+}
+
+/** Rounds the public may see: this week's (if agreed to) and every agreed round already revealed. */
+export function visibleGuessRounds(rounds: IGuessRound[]): { current: IGuessRound | null; past: IGuessRound[] } {
+  const [first, ...rest] = rounds;
+  const current = first && first.consent && first.childPhoto ? first : null;
+  const past = rest.filter((r) => r.consent && r.revealed && r.childPhoto && r.name);
+  return { current, past };
+}
 
 /** Typical examples to start from. The school should check them against its own lists. */
 export const DEFAULT_PARENT_INFO: IParentInfo = {
@@ -169,7 +224,7 @@ function obj(v: unknown): Record<string, unknown> | null {
 
 export function mergeAlumniPage(raw: unknown, d: IAlumniPage = DEFAULT_ALUMNI_PAGE): IAlumniPage {
   const o = obj(raw);
-  if (!o) return { ...d, stories: d.stories.map((s) => ({ ...s })) };
+  if (!o) return { ...d, stories: d.stories.map((s) => ({ ...s })), rounds: d.rounds.map((r) => ({ ...r })) };
   const stories: IAlumniStory[] = [];
   for (const item of Array.isArray(o.stories) ? o.stories.slice(0, 60) : []) {
     const s = obj(item);
@@ -186,10 +241,35 @@ export function mergeAlumniPage(raw: unknown, d: IAlumniPage = DEFAULT_ALUMNI_PA
       photo: link(s.photo),
     });
   }
+  const rounds: IGuessRound[] = [];
+  for (const item of Array.isArray(o.rounds) ? o.rounds.slice(0, 100) : []) {
+    const r = obj(item);
+    if (!r) continue;
+    const childPhoto = link(r.childPhoto);
+    if (!childPhoto) continue;
+    rounds.push({
+      consent: r.consent === true,
+      childPhoto,
+      clue: text(r.clue, 300),
+      clueAm: text(r.clueAm, 300),
+      clue2: text(r.clue2, 300),
+      clue2Am: text(r.clue2Am, 300),
+      revealed: r.revealed === true,
+      name: text(r.name, 120),
+      classOf: text(r.classOf, 40),
+      now: text(r.now, 160),
+      nowAm: text(r.nowAm, 160),
+      story: text(r.story, 1500),
+      storyAm: text(r.storyAm, 1500),
+      nowPhoto: link(r.nowPhoto),
+    });
+  }
   return {
     intro: typeof o.intro === 'string' ? text(o.intro, 800) : d.intro,
     introAm: typeof o.introAm === 'string' ? text(o.introAm, 800) : d.introAm,
     stories: Array.isArray(o.stories) ? stories : d.stories.map((s) => ({ ...s })),
+    communityUrl: typeof o.communityUrl === 'string' ? link(o.communityUrl) : d.communityUrl,
+    rounds: Array.isArray(o.rounds) ? rounds : d.rounds.map((r) => ({ ...r })),
   };
 }
 

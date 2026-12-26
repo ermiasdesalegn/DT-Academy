@@ -21,7 +21,11 @@ function optimizeHome(home: IHomePage): IHomePage {
     programImages: home.programImages.map(o) as IHomePage['programImages'],
     faceImages: home.faceImages.map(o) as IHomePage['faceImages'],
     yearbookImages: home.yearbookImages.map(o) as IHomePage['yearbookImages'],
-    alumni: { ...home.alumni, stories: home.alumni.stories.map((s) => ({ ...s, photo: s.photo ? o(s.photo) : '' })) },
+    alumni: {
+      ...home.alumni,
+      stories: home.alumni.stories.map((s) => ({ ...s, photo: s.photo ? o(s.photo) : '' })),
+      rounds: home.alumni.rounds.map((r) => ({ ...r, childPhoto: o(r.childPhoto), nowPhoto: r.nowPhoto ? o(r.nowPhoto) : '' })),
+    },
   };
 }
 
