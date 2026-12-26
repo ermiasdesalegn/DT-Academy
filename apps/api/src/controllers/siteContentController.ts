@@ -117,7 +117,8 @@ function parseBody(body: unknown): {
   };
 }
 
-export async function getSiteContent(_req: Request, res: Response): Promise<void> {
+/** Saved site content merged over the defaults; falls back to the defaults if the database is unreachable. */
+export async function loadSiteContent(): Promise<ISiteContent> {
   try {
     const row = await ensureRow();
     const home = mergeHomePage(await readJsonColumn('homeJson'));
@@ -125,10 +126,14 @@ export async function getSiteContent(_req: Request, res: Response): Promise<void
     const homeAm = mergeHomePage(await readJsonColumn('homeJsonAm'), DEFAULT_HOME_PAGE_AM);
     const blog = mergeBlogPosts(await readJsonColumn('blogJson'), DEFAULT_BLOG_POSTS);
     const blogAm = mergeBlogPosts(await readJsonColumn('blogJsonAm'), DEFAULT_BLOG_POSTS_AM);
-    res.json(toDto(row, home, copyAm, homeAm, blog, blogAm));
+    return toDto(row, home, copyAm, homeAm, blog, blogAm);
   } catch {
-    res.json(DEFAULT_SITE_CONTENT);
+    return DEFAULT_SITE_CONTENT;
   }
+}
+
+export async function getSiteContent(_req: Request, res: Response): Promise<void> {
+  res.json(await loadSiteContent());
 }
 
 export async function updateSiteContent(req: Request, res: Response): Promise<void> {

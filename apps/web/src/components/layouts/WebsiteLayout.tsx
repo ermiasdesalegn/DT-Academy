@@ -9,6 +9,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { useLocalizedSite } from '../../hooks/useLocalizedSite';
 import { useFormat } from '../../hooks/useFormat';
 import { useT } from '../../hooks/useT';
+import { usePageTitle } from '../../hooks/usePageTitle';
 import { LanguageSwitch } from '../LanguageSwitch';
 import { btn, Crest, StarDoodle, SunDoodle, Wave } from '../site/kit';
 import { AnnouncementBar, FloatingContact, telHref } from '../site/extras';
@@ -43,6 +44,7 @@ function PageFallback() {
 export function WebsiteLayout() {
   const { pathname } = useLocation();
   const isPortal = pathname.startsWith('/portal');
+  usePageTitle();
 
   useEffect(() => {
     window.scrollTo(0, 0);

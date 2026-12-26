@@ -152,6 +152,9 @@ export const en = {
     historyNoSheets: 'No class sheets.',
     backPeople: 'Back to people',
   },
+  seo: {
+    homeTitle: 'Kindergarten to Grade 8 in {city}',
+  },
   site: {
     hideAnnouncement: 'Hide this message',
     learnMore: 'Learn more',

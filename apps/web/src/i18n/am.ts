@@ -154,6 +154,9 @@ export const am: Messages = {
     historyNoSheets: 'የክፍል ሉህ የለም።',
     backPeople: 'ወደ ሰዎች ተመለስ',
   },
+  seo: {
+    homeTitle: 'ከመዋለ ሕፃናት እስከ 8ኛ ክፍል · {city}',
+  },
   site: {
     hideAnnouncement: 'ይህን መልእክት ደብቅ',
     learnMore: 'ተጨማሪ ይወቁ',
