@@ -3,6 +3,7 @@ import axios from 'axios';
 import type { IAlumniStory } from '@dt-academy/types';
 import { BookOpen, CheckCircle2, Megaphone, PenLine, Quote, Send } from 'lucide-react';
 import { btn, field, fieldLabel, PageHero, SectionHeading } from '../../components/site/kit';
+import { GuessWho } from '../../components/site/GuessWho';
 import { useLocalizedSite } from '../../hooks/useLocalizedSite';
 import { useLocale, useT } from '../../hooks/useT';
 import { translate } from '../../i18n/translate';
@@ -238,6 +239,8 @@ export function AlumniPage() {
           {t('alumni.formTitle')}
         </a>
       </PageHero>
+
+      <GuessWho alumni={alumni} telegramUrl={site.home.telegramUrl} phone={site.phone} />
 
       <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
         <SectionHeading eyebrow={t('alumni.storiesEyebrow')} title={t('alumni.storiesTitle')} tone="sky" />
