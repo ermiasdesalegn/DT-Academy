@@ -4,45 +4,40 @@ import { PageLoader } from '../../components/layouts/PageLoader';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Heart, MessageCircle, Share2, MoreHorizontal } from 'lucide-react';
+import { PageHero } from '../../components/site/kit';
+import { useT } from '../../hooks/useT';
 
 export function PostsPage() {
+  const t = useT();
   const { data: posts, isLoading } = usePosts();
 
   if (isLoading) return <PageLoader label="Loading feed..." />;
 
   return (
-    <div className="min-h-screen bg-slate-50 pt-8 pb-16">
-      <div className="mx-auto max-w-xl px-4 sm:px-0">
-        
-        {/* Feed Header */}
-        <div className="mb-6 flex items-center justify-between">
-          <h1 className="font-display text-2xl font-extrabold tracking-tight text-school-ink">Recent Updates</h1>
-        </div>
-        
+    <div className="pb-24">
+      <PageHero eyebrow={t('home.galleryEyebrow')} title={t('nav.challenges')} tone="sun" />
+      <div className="mx-auto max-w-xl px-4 pt-12 sm:px-0">
+
         {/* Feed Container */}
         <div className="space-y-6">
           {posts?.map((post) => (
-            <div key={post._id} className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+            <div key={post._id} className="overflow-hidden rounded-[2rem] bg-white shadow-sm ring-1 ring-stone-200/70">
               
               {/* Post Header (Social Media Style) */}
               <div className="flex items-center justify-between p-4">
                 <div className="flex items-center gap-3">
                   <Avatar className="h-10 w-10 border border-slate-100 shadow-sm">
-                    <AvatarFallback className="bg-school-red text-white font-medium">
+                    <AvatarFallback className="bg-school-maroon text-white font-medium">
                       {post.authorName.charAt(0).toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
                   <div>
-                    <h3 className="font-semibold text-slate-900 leading-none">{post.authorName}</h3>
+                    <h3 className="font-bold leading-none text-school-ink">{post.authorName}</h3>
                     <p className="text-xs text-slate-500 mt-1">
                       {new Date(post.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric' })}
                     </p>
                   </div>
                 </div>
-                <button className="text-slate-400 hover:text-slate-600">
-                  <MoreHorizontal size={20} />
-                </button>
               </div>
 
               {/* Post Content */}
@@ -50,8 +45,8 @@ export function PostsPage() {
                 <MemoryChallengePost post={post} />
               ) : (
                 <div className="px-4 pb-3">
-                  {post.title && <h2 className="text-lg font-bold text-slate-900 mb-1">{post.title}</h2>}
-                  {post.content && <p className="text-sm text-slate-800 whitespace-pre-wrap">{post.content}</p>}
+                  {post.title && <h2 className="font-display mb-1 text-xl font-semibold text-school-ink">{post.title}</h2>}
+                  {post.content && <p className="whitespace-pre-wrap text-base text-stone-700">{post.content}</p>}
                   {post.mediaUrls.length > 0 && (
                     <div className="mt-4 grid gap-1 rounded-xl overflow-hidden">
                       {post.mediaUrls.map(url => (
@@ -62,23 +57,6 @@ export function PostsPage() {
                 </div>
               )}
 
-              {/* Social Action Bar (Visual Only) */}
-              <div className="border-t border-slate-100 px-4 py-2 flex items-center justify-between text-slate-500">
-                <div className="flex gap-4">
-                  <button className="flex items-center gap-1.5 text-sm font-medium hover:text-school-red transition-colors">
-                    <Heart size={18} />
-                    <span>Like</span>
-                  </button>
-                  <button className="flex items-center gap-1.5 text-sm font-medium hover:text-school-red transition-colors">
-                    <MessageCircle size={18} />
-                    <span>Comment</span>
-                  </button>
-                </div>
-                <button className="flex items-center gap-1.5 text-sm font-medium hover:text-school-red transition-colors">
-                  <Share2 size={18} />
-                  <span>Share</span>
-                </button>
-              </div>
             </div>
           ))}
 
@@ -111,7 +89,7 @@ function MemoryChallengePost({ post }: { post: any }) {
   return (
     <div>
       <div className="px-4 pb-3 text-sm text-slate-800">
-        <span className="font-semibold text-school-red mr-2">#MemoryChallenge</span>
+        <span className="font-semibold text-school-maroon mr-2">#MemoryChallenge</span>
         {post.questionText}
       </div>
       
@@ -133,12 +111,12 @@ function MemoryChallengePost({ post }: { post: any }) {
                 <div className="flex gap-2 w-full">
                   <Input 
                     placeholder="Type your guess..." 
-                    className="bg-white/90 border-0 placeholder:text-slate-500 text-slate-900 focus-visible:ring-2 focus-visible:ring-school-red font-medium"
+                    className="bg-white/90 border-0 placeholder:text-slate-500 text-slate-900 focus-visible:ring-2 focus-visible:ring-school-maroon font-medium"
                     value={guess} 
                     onChange={e => setGuess(e.target.value)} 
                     onKeyDown={e => e.key === 'Enter' && handleGuess()}
                   />
-                  <Button onClick={handleGuess} className="bg-school-red hover:bg-school-red-dark text-white font-semibold">Guess</Button>
+                  <Button onClick={handleGuess} className="bg-school-maroon hover:bg-school-maroon-dark text-white font-semibold">Guess</Button>
                 </div>
               )}
             </div>
@@ -155,7 +133,7 @@ function MemoryChallengePost({ post }: { post: any }) {
                  </div>
                  <div className="w-1/2 relative group border-l border-white">
                    <img src={post.currentPhotoUrl} alt="Now" className="w-full h-auto object-cover max-h-[400px]" />
-                   <div className="absolute bottom-2 left-2 bg-school-red text-white text-[10px] font-bold px-2 py-1 rounded uppercase tracking-wider">Now</div>
+                   <div className="absolute bottom-2 left-2 bg-school-maroon text-white text-[10px] font-bold px-2 py-1 rounded uppercase tracking-wider">Now</div>
                  </div>
                </div>
             ) : (

@@ -7,8 +7,8 @@
   --card-foreground: 222.2 84% 4.9%;
   --popover: 0 0% 100%;
   --popover-foreground: 222.2 84% 4.9%;
-  /* School brand navy (#1A2B3C) — buttons, focus rings */
-  --primary: 210 40% 17%;
+  /* School maroon (#7a1f2b) — buttons, focus rings */
+  --primary: 352 59% 30%;
   --primary-foreground: 0 0% 100%;
   --secondary: 210 40% 96.1%;
   --secondary-foreground: 222.2 47.4% 11.2%;
@@ -24,23 +24,31 @@
 }
 
 /*
- * School theme — change the school's colours and fonts here, in one place.
- *   school-ink   : main colour (header, headings, dark sections)
- *   school-red   : accent (buttons, highlights, motto)
- *   school-cream : warm page background
+ * School theme — the school's colours and fonts, in one place.
+ * Colours come from the DT Academy uniform (maroon sweater, sky-blue shirt)
+ * plus two cheerful accents for the younger grades.
+ *   school-maroon : main brand colour (buttons, footer, headings accents)
+ *   school-sky    : secondary (links, calm sections)
+ *   school-sun    : highlight (call-to-action, stickers)
+ *   school-leaf   : extra accent (grade cards, success)
+ *   school-ink    : text and dark surfaces
+ *   school-paper  : warm page background
  */
 @theme {
-  --color-school-ink: #1a2b3c;
-  --color-school-ink-deep: #12202c;
-  --color-school-red: #dc2626;
-  --color-school-red-dark: #b91c1c;
-  --color-school-red-light: #f87171;
-  --color-school-red-soft: #fef2f2;
-  --color-school-cream: #f7f4ee;
-  --color-school-sand: #f3efe6;
+  --color-school-maroon: #7a1f2b;
+  --color-school-maroon-dark: #5a1520;
+  --color-school-maroon-soft: #f7e8e9;
+  --color-school-sky: #2f7fc8;
+  --color-school-sky-soft: #e4f0fb;
+  --color-school-sun: #f5b52e;
+  --color-school-sun-soft: #fdf2d6;
+  --color-school-leaf: #2f8f5f;
+  --color-school-leaf-soft: #e1f2e8;
+  --color-school-ink: #22202e;
+  --color-school-paper: #fbf7f0;
 
   --font-sans: "Nunito", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Nunito", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fredoka", "Nunito", ui-sans-serif, system-ui, sans-serif;
   /* kept as an alias so older pages using font-serif match the theme */
   --font-serif: var(--font-display);
   --color-background: hsl(var(--background));
@@ -78,7 +86,7 @@ body,
 
 html[lang='am'] {
   --font-sans: 'Noto Sans Ethiopic', 'Nunito', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Noto Sans Ethiopic', 'Nunito', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Noto Sans Ethiopic', 'Fredoka', 'Nunito', ui-sans-serif, system-ui, sans-serif;
 }
 
 body {
@@ -220,6 +228,34 @@ body {
   }
 
   .fade-swap {
+    animation: none;
+  }
+}
+
+/* Gentle bob for decorative doodles */
+.doodle-float {
+  animation: doodle-float 6s ease-in-out infinite;
+}
+
+@keyframes doodle-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(4deg);
+  }
+}
+
+/* Highlighter swash behind a word */
+.marker {
+  background-image: linear-gradient(transparent 58%, var(--color-school-sun) 58%, var(--color-school-sun) 90%, transparent 90%);
+  padding: 0 0.1em;
+  border-radius: 0.2em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .doodle-float {
     animation: none;
   }
 }
