@@ -187,6 +187,8 @@ export const en = {
     shareText: 'Guess who this DT Academy pupil is today!',
     pastEyebrow: 'Then and now',
     pastTitle: 'Past reveals',
+    photoConsent: 'You may share my childhood photo and story for the “Guess who?” game, on the school website and its Telegram or Facebook group.',
+    photoConsentNote: 'Tick this only if you are happy for the school to post your photos. The office will contact you to collect them, and you can ask for them to be removed at any time.',
     eyebrow: 'Alumni',
     title: 'Once a DT pupil, always part of the family',
     intro: 'Former pupils of DT Academy now work as teachers, nurses, engineers, farmers and business owners, in Debre Tabor and far beyond. Share your story, find old classmates or give a little time back to the school.',

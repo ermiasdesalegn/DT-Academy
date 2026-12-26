@@ -88,6 +88,7 @@ function ReconnectForm() {
   const [now, setNow] = useState('');
   const [interests, setInterests] = useState<Interest[]>([]);
   const [message, setMessage] = useState('');
+  const [photoConsent, setPhotoConsent] = useState(false);
 
   function toggle(i: Interest) {
     setInterests((list) => (list.includes(i) ? list.filter((x) => x !== i) : [...list, i]));
@@ -103,6 +104,9 @@ function ReconnectForm() {
       `Year left DT Academy: ${leftYear.trim()}`,
       now.trim() ? `Does now: ${now.trim()}` : '',
       interests.length ? `Would like to: ${interests.map((i) => en(`alumni.${i}`)).join(', ')}` : '',
+      photoConsent
+        ? 'Photo permission: YES, they agree their childhood photo and story may be shared for "Guess who?" on the website and the school group'
+        : 'Photo permission: not given. Do not post their photos.',
     ].filter(Boolean);
     try {
       await api.post('/contact', {
@@ -208,6 +212,23 @@ function ReconnectForm() {
           onChange={(e) => setMessage(e.target.value)}
           className={field}
         />
+      </label>
+      <label
+        className={cn(
+          'flex cursor-pointer gap-3 rounded-2xl border-2 p-4 transition-colors',
+          photoConsent ? 'border-school-sun bg-school-sun-soft' : 'border-stone-200 bg-white hover:border-stone-300'
+        )}
+      >
+        <input
+          type="checkbox"
+          checked={photoConsent}
+          onChange={(e) => setPhotoConsent(e.target.checked)}
+          className="mt-1 h-5 w-5 shrink-0 accent-[var(--color-school-maroon)]"
+        />
+        <span>
+          <span className="block font-bold text-school-ink">{t('alumni.photoConsent')}</span>
+          <span className="mt-1 block text-sm leading-relaxed text-stone-600">{t('alumni.photoConsentNote')}</span>
+        </span>
       </label>
       {error ? <p className="rounded-2xl bg-school-maroon-soft px-4 py-3 text-sm font-semibold text-school-maroon">{error}</p> : null}
       <button type="submit" disabled={busy} className={cn(btn.primary, 'w-full sm:w-auto')}>
