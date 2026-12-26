@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { useSiteContent, useUpdateSiteContent, useUploadSiteImage } from '../hooks/useSiteContent';
 import { useT } from '../hooks/useT';
 import { Field, ImageField, OptionalField, Section } from '../components/website-editor/fields';
-import { AlumniEditor, ParentInfoEditor } from '../components/website-editor/CommunityEditor';
+import { AlumniEditor, GuessWhoEditor, ParentInfoEditor } from '../components/website-editor/CommunityEditor';
 
 function cloneSite(site: ISiteContent): ISiteContent {
   return JSON.parse(JSON.stringify(site)) as ISiteContent;
@@ -481,6 +481,8 @@ export function WebsiteContentPage() {
         <ParentInfoEditor home={home} updateHome={updateHome} />
 
         <AlumniEditor home={home} updateHome={updateHome} busyKey={busyKey} replaceImage={replaceImage} />
+
+        <GuessWhoEditor home={home} updateHome={updateHome} busyKey={busyKey} replaceImage={replaceImage} />
 
         <Section title="Welcome">
           <Field label="Eyebrow" value={textHome.welcomeEyebrow} onChange={(v) => setTextHome({ welcomeEyebrow: v })} />

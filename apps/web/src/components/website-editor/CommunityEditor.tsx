@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { IAlumniPage, IAlumniStory, IHomePage, IParentDownload, IParentInfo, ISupplyList } from '@dt-academy/types';
+import { emptyGuessRound, type IAlumniPage, type IAlumniStory, type IGuessRound, type IHomePage, type IParentDownload, type IParentInfo, type ISupplyList } from '@dt-academy/types';
 import { ChevronDown, ChevronUp, Plus, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ImageField, OptionalField, Section } from './fields';
@@ -289,6 +289,152 @@ export function AlumniEditor({
           {!story.name.trim() ? <p className="text-xs font-medium text-amber-700">A name is needed, or this story is not saved.</p> : null}
         </ItemCard>
       ))}
+    </Section>
+  );
+}
+
+function Check({ label, hint, checked, onChange }: { label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <label className="flex cursor-pointer gap-3 rounded-lg border border-slate-200 bg-white p-3 text-sm">
+      <input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <span>
+        <span className="font-medium text-slate-800">{label}</span>
+        {hint ? <span className="mt-0.5 block text-slate-500">{hint}</span> : null}
+      </span>
+    </label>
+  );
+}
+
+function roundStatus(round: IGuessRound, i: number): { text: string; tone: string } {
+  if (!round.childPhoto) return { text: 'Not saved: needs a childhood photo', tone: 'bg-amber-100 text-amber-800' };
+  if (!round.consent) return { text: 'Hidden: permission not confirmed', tone: 'bg-amber-100 text-amber-800' };
+  if (i === 0) {
+    if (!round.revealed) return { text: 'This week · guessing', tone: 'bg-sky-100 text-sky-800' };
+    return round.name.trim()
+      ? { text: 'This week · answer shown', tone: 'bg-emerald-100 text-emerald-800' }
+      : { text: 'This week · answer needs a name', tone: 'bg-amber-100 text-amber-800' };
+  }
+  if (round.revealed && round.name.trim()) return { text: 'In past reveals', tone: 'bg-slate-200 text-slate-700' };
+  return { text: 'Hidden: not revealed yet', tone: 'bg-slate-200 text-slate-700' };
+}
+
+export function GuessWhoEditor({
+  home,
+  updateHome,
+  busyKey,
+  replaceImage,
+}: {
+  home: IHomePage;
+  updateHome: UpdateHome;
+  busyKey: string | null;
+  replaceImage: ReplaceImage;
+}) {
+  const alumni = home.alumni;
+  const edit = (fn: (a: IAlumniPage) => IAlumniPage) => updateHome((h) => ({ ...h, alumni: fn(h.alumni) }));
+  const setRounds = (fn: (list: IGuessRound[]) => IGuessRound[]) => edit((a) => ({ ...a, rounds: fn(a.rounds) }));
+  const patchRound = (i: number, patch: Partial<IGuessRound>) => setRounds((list) => list.map((r, j) => (j === i ? { ...r, ...patch } : r)));
+
+  return (
+    <Section
+      title="Guess who? game"
+      hint="A weekly game on /alumni. The top round is this week’s: post the childhood photo and a clue on Monday, add a second clue mid-week, and tick “Show the answer” on Friday. Then add next week’s round, which goes on top; revealed rounds move to “Past reveals”. People guess in the group linked below."
+    >
+      <OptionalField
+        label="Group where people guess (Telegram or Facebook group link)"
+        placeholder="https://t.me/… or https://www.facebook.com/groups/…"
+        value={alumni.communityUrl}
+        onChange={(v) => edit((a) => ({ ...a, communityUrl: v }))}
+      />
+      <p className="-mt-2 text-xs text-slate-500">
+        Leave empty to use the Telegram channel link from the contact strip. With neither, the page asks people to call the office.
+      </p>
+      <Button type="button" variant="outline" size="sm" onClick={() => setRounds((list) => [emptyGuessRound(), ...list])}>
+        <Plus />
+        Add this week’s round
+      </Button>
+      {alumni.rounds.length === 0 ? <p className="text-sm text-slate-500">No rounds yet. The game stays hidden until you add one.</p> : null}
+      {alumni.rounds.map((round, i) => {
+        const status = roundStatus(round, i);
+        return (
+          <ItemCard
+            key={i}
+            label={i === 0 ? 'This week' : `Round ${i + 1}`}
+            index={i}
+            count={alumni.rounds.length}
+            onMove={(dir) => setRounds((list) => move(list, i, dir))}
+            onRemove={() => setRounds((list) => list.filter((_, j) => j !== i))}
+          >
+            <p className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${status.tone}`}>{status.text}</p>
+            <Check
+              label="This person agreed to have their photos and story posted"
+              hint="If they are under 18, their parent agreed. The round never shows on the site without this."
+              checked={round.consent}
+              onChange={(v) => patchRound(i, { consent: v })}
+            />
+            <ImageField
+              label="Childhood photo"
+              src={round.childPhoto}
+              uploading={busyKey === `guess-child-${i}`}
+              onFile={(file) => replaceImage(`guess-child-${i}`, (url) => patchRound(i, { childPhoto: url }), file)}
+              onPickSrc={(url) => patchRound(i, { childPhoto: url })}
+            />
+            <Bilingual
+              label="Clue"
+              placeholder="e.g. Left in 2004 E.C. and loved football"
+              en={round.clue}
+              am={round.clueAm}
+              onEn={(v) => patchRound(i, { clue: v })}
+              onAm={(v) => patchRound(i, { clueAm: v })}
+            />
+            <Bilingual
+              label="Second clue (optional)"
+              en={round.clue2}
+              am={round.clue2Am}
+              onEn={(v) => patchRound(i, { clue2: v })}
+              onAm={(v) => patchRound(i, { clue2Am: v })}
+            />
+            <div className="space-y-3 rounded-lg border border-dashed border-slate-300 p-3">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">The answer (hidden until you show it)</p>
+              <Check label="Show the answer" checked={round.revealed} onChange={(v) => patchRound(i, { revealed: v })} />
+              <div className="grid gap-3 sm:grid-cols-2">
+                <OptionalField label="Name" value={round.name} onChange={(v) => patchRound(i, { name: v })} />
+                <OptionalField label="Year they left" placeholder="e.g. 2004 E.C." value={round.classOf} onChange={(v) => patchRound(i, { classOf: v })} />
+              </div>
+              <Bilingual
+                label="What they do now"
+                en={round.now}
+                am={round.nowAm}
+                onEn={(v) => patchRound(i, { now: v })}
+                onAm={(v) => patchRound(i, { nowAm: v })}
+              />
+              <Bilingual
+                label="Their story (optional)"
+                rows={4}
+                en={round.story}
+                am={round.storyAm}
+                onEn={(v) => patchRound(i, { story: v })}
+                onAm={(v) => patchRound(i, { storyAm: v })}
+              />
+              <ImageField
+                label="Photo today (optional)"
+                src={round.nowPhoto}
+                uploading={busyKey === `guess-now-${i}`}
+                onFile={(file) => replaceImage(`guess-now-${i}`, (url) => patchRound(i, { nowPhoto: url }), file)}
+                onPickSrc={(url) => patchRound(i, { nowPhoto: url })}
+              />
+              {round.nowPhoto ? (
+                <Button type="button" size="sm" variant="outline" onClick={() => patchRound(i, { nowPhoto: '' })}>
+                  <X />
+                  Remove photo today
+                </Button>
+              ) : null}
+              {round.revealed && !round.name.trim() ? (
+                <p className="text-xs font-medium text-amber-700">Add their name before showing the answer.</p>
+              ) : null}
+            </div>
+          </ItemCard>
+        );
+      })}
     </Section>
   );
 }
