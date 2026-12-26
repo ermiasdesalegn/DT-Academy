@@ -750,8 +750,21 @@ export type {
   IHomeQuote,
   IHomeStat,
   IHomeWhy,
+  ISchoolEvent,
+  ISiteAnnouncement,
+  SchoolEventKind,
+  AnnouncementTone,
 } from './homePage';
-export { DEFAULT_HOME_PAGE, DEFAULT_HOME_PAGE_AM, homeWithSharedAssets, mergeHomePage, parseStatCount } from './homePage';
+export {
+  DEFAULT_ANNOUNCEMENT,
+  DEFAULT_HOME_PAGE,
+  DEFAULT_HOME_PAGE_AM,
+  DEFAULT_SCHOOL_EVENTS,
+  SCHOOL_EVENT_KINDS,
+  homeWithSharedAssets,
+  mergeHomePage,
+  parseStatCount,
+} from './homePage';
 export {
   BLOG_CATEGORIES,
   BLOG_CATEGORY_VALUES,

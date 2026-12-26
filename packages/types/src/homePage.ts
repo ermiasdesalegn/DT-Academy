@@ -28,6 +28,31 @@ export interface IHomeQuote {
   text: string;
 }
 
+export type SchoolEventKind = 'term' | 'holiday' | 'exam' | 'meeting' | 'event';
+
+export const SCHOOL_EVENT_KINDS: SchoolEventKind[] = ['term', 'holiday', 'exam', 'meeting', 'event'];
+
+/** One date on the public school calendar. Dates are YYYY-MM-DD; endDate is optional (multi-day events). */
+export interface ISchoolEvent {
+  date: string;
+  endDate: string;
+  kind: SchoolEventKind;
+  title: string;
+  titleAm: string;
+}
+
+export type AnnouncementTone = 'info' | 'urgent' | 'celebrate';
+
+/** The strip shown at the top of every public page when switched on. */
+export interface ISiteAnnouncement {
+  on: boolean;
+  tone: AnnouncementTone;
+  text: string;
+  textAm: string;
+  /** Optional link: a site path such as /admissions or a full https:// address. */
+  link: string;
+}
+
 export interface IHomePage {
   heroImage: string;
   welcomeImage: string;
@@ -60,22 +85,46 @@ export interface IHomePage {
   contactPrompt: string;
   directionsLabel: string;
   directionsUrl: string;
+  /** Shared across languages. Empty hides the Telegram buttons. */
+  telegramUrl: string;
+  announcement: ISiteAnnouncement;
+  events: ISchoolEvent[];
 }
 
+export const DEFAULT_ANNOUNCEMENT: ISiteAnnouncement = {
+  on: false,
+  tone: 'info',
+  text: 'Registration for the new school year is open. Apply online or visit the school office.',
+  textAm: 'ለአዲሱ የትምህርት ዘመን ምዝገባ ተጀምሯል። በመስመር ላይ ያመልክቱ ወይም የትምህርት ቤቱን ቢሮ ይጎብኙ።',
+  link: '/admissions',
+};
+
+/** Ethiopian public holidays, as a starting point. Staff add school dates in the website editor. */
+export const DEFAULT_SCHOOL_EVENTS: ISchoolEvent[] = [
+  { date: '2027-01-07', endDate: '', kind: 'holiday', title: 'Ethiopian Christmas (Genna)', titleAm: 'ገና' },
+  { date: '2027-01-19', endDate: '', kind: 'holiday', title: 'Epiphany (Timket)', titleAm: 'ጥምቀት' },
+  { date: '2027-03-02', endDate: '', kind: 'holiday', title: 'Adwa Victory Day', titleAm: 'የዓድዋ ድል በዓል' },
+  { date: '2027-04-30', endDate: '', kind: 'holiday', title: 'Good Friday (Siklet)', titleAm: 'ስቅለት' },
+  { date: '2027-05-01', endDate: '', kind: 'holiday', title: 'International Labour Day', titleAm: 'የሠራተኞች ቀን' },
+  { date: '2027-05-02', endDate: '', kind: 'holiday', title: 'Easter (Fasika)', titleAm: 'ፋሲካ' },
+  { date: '2027-05-05', endDate: '', kind: 'holiday', title: "Patriots' Victory Day", titleAm: 'የአርበኞች ቀን' },
+  { date: '2027-05-28', endDate: '', kind: 'holiday', title: 'Downfall of the Derg', titleAm: 'ግንቦት 20' },
+];
+
 export const DEFAULT_HOME_PAGE: IHomePage = {
-  heroImage: '/images/hero-classroom.jpg',
-  welcomeImage: '/images/classroom-writing.png',
-  growImage: '/images/grow.png',
-  programImages: ['/images/classroom-writing.png', '/images/classroom-smiles.png', '/images/playground.jpg'],
-  faceImages: ['/images/hero-student.jpg', '/images/play-together.png', '/images/playground.jpg'],
+  heroImage: '/images/hero-classroom.webp',
+  welcomeImage: '/images/classroom-writing.webp',
+  growImage: '/images/grow.webp',
+  programImages: ['/images/classroom-writing.webp', '/images/classroom-smiles.webp', '/images/playground.webp'],
+  faceImages: ['/images/hero-student.webp', '/images/play-together.webp', '/images/playground.webp'],
   yearbookImages: [
-    '/images/hero-student.jpg',
-    '/images/classroom-smiles.png',
-    '/images/playground.jpg',
-    '/images/play-together.png',
-    '/images/arrival.png',
+    '/images/hero-student.webp',
+    '/images/classroom-smiles.webp',
+    '/images/playground.webp',
+    '/images/play-together.webp',
+    '/images/arrival.webp',
   ],
-  quoteImage: '/images/classroom-smiles.png',
+  quoteImage: '/images/classroom-smiles.webp',
   heroLine: 'Kindergarten to Grade 8',
   enquireLabel: 'Enquire now',
   aboutLabel: 'About us',
@@ -173,10 +222,55 @@ export const DEFAULT_HOME_PAGE: IHomePage = {
   contactPrompt: 'Have questions?',
   directionsLabel: 'Get directions',
   directionsUrl: 'https://maps.app.goo.gl/zMk6Dw8TxbPGeQh98',
+  telegramUrl: '',
+  announcement: DEFAULT_ANNOUNCEMENT,
+  events: DEFAULT_SCHOOL_EVENTS,
 };
 
 function str(v: unknown, fallback: string): string {
   return typeof v === 'string' && v.trim() ? v.trim() : fallback;
+}
+
+/** Like str, but an empty value is allowed (it clears the field). Missing keeps the fallback. */
+function optUrl(v: unknown, fallback: string): string {
+  if (typeof v !== 'string') return fallback;
+  const t = v.trim().slice(0, 500);
+  return t === '' || /^(https?:\/\/|\/|tg:\/\/)/i.test(t) ? t : fallback;
+}
+
+function optText(v: unknown, fallback: string, max = 400): string {
+  return typeof v === 'string' ? v.trim().slice(0, max) : fallback;
+}
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+function mergeAnnouncement(raw: unknown, d: ISiteAnnouncement): ISiteAnnouncement {
+  const o = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+  const tone = o.tone === 'urgent' || o.tone === 'celebrate' || o.tone === 'info' ? o.tone : d.tone;
+  return {
+    on: typeof o.on === 'boolean' ? o.on : d.on,
+    tone,
+    text: optText(o.text, d.text),
+    textAm: optText(o.textAm, d.textAm),
+    link: optUrl(o.link, d.link),
+  };
+}
+
+function mergeEvents(raw: unknown, d: ISchoolEvent[]): ISchoolEvent[] {
+  if (!Array.isArray(raw)) return d.map((e) => ({ ...e }));
+  const out: ISchoolEvent[] = [];
+  for (const item of raw.slice(0, 120)) {
+    if (!item || typeof item !== 'object') continue;
+    const o = item as Record<string, unknown>;
+    const date = typeof o.date === 'string' ? o.date.trim() : '';
+    const title = optText(o.title, '', 160);
+    if (!ISO_DATE.test(date) || !title) continue;
+    const endRaw = typeof o.endDate === 'string' ? o.endDate.trim() : '';
+    const endDate = ISO_DATE.test(endRaw) && endRaw > date ? endRaw : '';
+    const kind = SCHOOL_EVENT_KINDS.includes(o.kind as SchoolEventKind) ? (o.kind as SchoolEventKind) : 'event';
+    out.push({ date, endDate, kind, title, titleAm: optText(o.titleAm, '', 160) });
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date));
 }
 
 function arr<T>(v: unknown, fallback: T[], map: (item: unknown, i: number, fb: T) => T): T[] {
@@ -282,6 +376,9 @@ export const DEFAULT_HOME_PAGE_AM: IHomePage = {
   ctaNote: 'ቀጣዩን ደረጃ ለማቀድ ቢሮው መልሶ ይደውልልዎታል።',
   contactPrompt: 'ጥያቄ አለዎት?',
   directionsLabel: 'አቅጣጫ ያግኙ',
+  telegramUrl: '',
+  announcement: DEFAULT_ANNOUNCEMENT,
+  events: DEFAULT_SCHOOL_EVENTS,
 };
 
 export function mergeHomePage(raw: unknown, defaults: IHomePage = DEFAULT_HOME_PAGE): IHomePage {
@@ -344,6 +441,9 @@ export function mergeHomePage(raw: unknown, defaults: IHomePage = DEFAULT_HOME_P
     contactPrompt: str(src.contactPrompt, d.contactPrompt),
     directionsLabel: str(src.directionsLabel, d.directionsLabel),
     directionsUrl: str(src.directionsUrl, d.directionsUrl),
+    telegramUrl: optUrl(src.telegramUrl, d.telegramUrl),
+    announcement: mergeAnnouncement(src.announcement, d.announcement),
+    events: mergeEvents(src.events, d.events),
   };
 }
 
@@ -358,6 +458,9 @@ export function homeWithSharedAssets(text: IHomePage, assets: IHomePage): IHomeP
     yearbookImages: assets.yearbookImages,
     quoteImage: assets.quoteImage,
     directionsUrl: assets.directionsUrl,
+    telegramUrl: assets.telegramUrl,
+    announcement: assets.announcement,
+    events: assets.events,
     cards: text.cards.map((card, i) => ({ ...card, to: assets.cards[i]?.to ?? card.to })) as IHomePage['cards'],
     programs: text.programs.map((program, i) => ({
       ...program,

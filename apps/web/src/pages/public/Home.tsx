@@ -1,6 +1,7 @@
 import { DEFAULT_HOME_PAGE, DEFAULT_SITE_CONTENT, parseStatCount } from '@dt-academy/types';
 import {
   ArrowRight,
+  CalendarDays,
   Award,
   BookOpen,
   Building2,
@@ -29,6 +30,8 @@ import {
   UnderlineDoodle,
   Wave,
 } from '../../components/site/kit';
+import { EventRow, telHref } from '../../components/site/extras';
+import { upcomingEvents } from '../../lib/schoolCalendar';
 import { useLocalizedSite } from '../../hooks/useLocalizedSite';
 import { useFormat } from '../../hooks/useFormat';
 import { useT } from '../../hooks/useT';
@@ -52,9 +55,6 @@ function StatValue({ value }: { value: string }) {
   return <CountUp to={parsed.n} suffix={parsed.suffix} />;
 }
 
-function telHref(phone: string) {
-  return `tel:${phone.replace(/[^\d+]/g, '')}`;
-}
 
 export function HomePage() {
   const t = useT();
@@ -62,6 +62,7 @@ export function HomePage() {
   const { data: site = DEFAULT_SITE_CONTENT } = useLocalizedSite();
   const h = site.home ?? DEFAULT_HOME_PAGE;
   const news = (site.blog ?? []).slice(0, 3);
+  const coming = upcomingEvents(h.events ?? [], 3);
   const mapSrc = `https://maps.google.com/maps?q=${encodeURIComponent(`${site.schoolName}, ${site.city}, ${site.country}`)}&z=14&output=embed`;
 
   return (
@@ -313,6 +314,31 @@ export function HomePage() {
           })}
         </div>
       </section>
+
+      {/* ============================== COMING UP ============================== */}
+      {coming.length > 0 ? (
+        <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
+          <div className="relative overflow-hidden rounded-[2.5rem] bg-school-leaf-soft p-6 sm:p-10">
+            <StarDoodle className="doodle-float absolute right-8 top-6 h-7 w-7 text-school-sun" />
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <SectionHeading eyebrow={t('home.comingEyebrow')} tone="leaf" title={t('home.comingTitle')} />
+              <Link to="/calendar" className={btn.ghost}>
+                <CalendarDays size={18} />
+                {t('home.seeCalendar')}
+              </Link>
+            </div>
+            <ul className="mt-8 grid gap-4 md:grid-cols-3">
+              {coming.map((event, i) => (
+                <li key={`${event.date}-${event.title}`}>
+                  <Reveal delayMs={i * 80}>
+                    <EventRow event={event} compact />
+                  </Reveal>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ) : null}
 
       {/* ============================== NEWS ============================== */}
       {news.length > 0 ? (

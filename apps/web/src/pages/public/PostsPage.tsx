@@ -50,7 +50,7 @@ export function PostsPage() {
                   {post.mediaUrls.length > 0 && (
                     <div className="mt-4 grid gap-1 rounded-xl overflow-hidden">
                       {post.mediaUrls.map(url => (
-                        <img key={url} src={url} alt="Post media" className="w-full h-auto object-cover max-h-[500px]" />
+                        <img key={url} src={url} alt="Post media" loading="lazy" className="w-full h-auto object-cover max-h-[500px]" />
                       ))}
                     </div>
                   )}
@@ -95,7 +95,7 @@ function MemoryChallengePost({ post }: { post: any }) {
       
       {!hasGuessed ? (
         <div className="relative">
-          <img src={post.pastPhotoUrl} alt="Past" className="w-full h-auto object-cover max-h-[500px]" />
+          <img src={post.pastPhotoUrl} alt="Past" loading="lazy" className="w-full h-auto object-cover max-h-[500px]" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex flex-col justify-end p-6">
             
             <div className="mt-4 bg-white/10 backdrop-blur-md p-4 rounded-xl border border-white/20">
@@ -128,16 +128,16 @@ function MemoryChallengePost({ post }: { post: any }) {
             {post.currentPhotoUrl ? (
                <div className="flex">
                  <div className="w-1/2 relative group">
-                   <img src={post.pastPhotoUrl} alt="Past" className="w-full h-auto object-cover max-h-[400px]" />
+                   <img src={post.pastPhotoUrl} alt="Past" loading="lazy" className="w-full h-auto object-cover max-h-[400px]" />
                    <div className="absolute bottom-2 left-2 bg-black/70 text-white text-[10px] font-bold px-2 py-1 rounded uppercase tracking-wider">Then</div>
                  </div>
                  <div className="w-1/2 relative group border-l border-white">
-                   <img src={post.currentPhotoUrl} alt="Now" className="w-full h-auto object-cover max-h-[400px]" />
+                   <img src={post.currentPhotoUrl} alt="Now" loading="lazy" className="w-full h-auto object-cover max-h-[400px]" />
                    <div className="absolute bottom-2 left-2 bg-school-maroon text-white text-[10px] font-bold px-2 py-1 rounded uppercase tracking-wider">Now</div>
                  </div>
                </div>
             ) : (
-              <img src={post.pastPhotoUrl} alt="Past" className="w-full h-auto object-cover max-h-[500px]" />
+              <img src={post.pastPhotoUrl} alt="Past" loading="lazy" className="w-full h-auto object-cover max-h-[500px]" />
             )}
             
             <div className="absolute inset-0 flex items-center justify-center bg-black/40 backdrop-blur-[2px] opacity-0 hover:opacity-100 transition-opacity">

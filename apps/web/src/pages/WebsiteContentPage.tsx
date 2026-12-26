@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { DEFAULT_BLOG_POSTS, DEFAULT_BLOG_POSTS_AM, DEFAULT_HOME_PAGE_AM, DEFAULT_SITE_CONTENT, emptyBlogPost, mergeBlogPosts, mergeHomePage, mergeSiteCopyAm, type IBlogPost, type IHomePage, type ISiteContent, type ISiteLocaleCopy, BLOG_CATEGORY_VALUES } from '@dt-academy/types';
+import { SCHOOL_EVENT_KINDS, type ISchoolEvent, type ISiteAnnouncement, DEFAULT_BLOG_POSTS, DEFAULT_BLOG_POSTS_AM, DEFAULT_HOME_PAGE_AM, DEFAULT_SITE_CONTENT, emptyBlogPost, mergeBlogPosts, mergeHomePage, mergeSiteCopyAm, type IBlogPost, type IHomePage, type ISiteContent, type ISiteLocaleCopy, BLOG_CATEGORY_VALUES } from '@dt-academy/types';
 import { ChevronDown, ChevronUp, ImagePlus, Plus, Trash2, Undo2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -63,6 +63,48 @@ function Field({
     </label>
   );
 }
+
+/** A text input that may be left empty (unlike Field, which is required). */
+function OptionalField({
+  label,
+  value,
+  onChange,
+  placeholder,
+  type = 'text',
+  rows,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  placeholder?: string;
+  type?: string;
+  rows?: number;
+}) {
+  return (
+    <label className="block text-sm">
+      <span className="font-medium text-slate-700">{label}</span>
+      {rows ? (
+        <textarea
+          rows={rows}
+          placeholder={placeholder}
+          className="mt-1.5 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      ) : (
+        <Input type={type} placeholder={placeholder} className="mt-1.5" value={value} onChange={(e) => onChange(e.target.value)} />
+      )}
+    </label>
+  );
+}
+
+const EVENT_KIND_LABELS: Record<ISchoolEvent['kind'], string> = {
+  term: 'Term dates',
+  holiday: 'Holiday',
+  exam: 'Exams',
+  meeting: 'Parent meeting',
+  event: 'School event',
+};
 
 function ImageField({
   label,
@@ -270,6 +312,28 @@ export function WebsiteContentPage() {
     setTextBlog(next);
   }
 
+  function setAnnouncement(patch: Partial<ISiteAnnouncement>) {
+    setForm((f) => ({ ...f, home: { ...f.home, announcement: { ...f.home.announcement, ...patch } } }));
+  }
+
+  function setEvents(next: ISchoolEvent[]) {
+    setForm((f) => ({ ...f, home: { ...f.home, events: next } }));
+  }
+
+  function patchEvent(index: number, patch: Partial<ISchoolEvent>) {
+    setEvents(home.events.map((e, i) => (i === index ? { ...e, ...patch } : e)));
+  }
+
+  function addEvent() {
+    const d = new Date();
+    const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    setEvents([...home.events, { date: iso, endDate: '', kind: 'event', title: '', titleAm: '' }]);
+  }
+
+  function removeEvent(index: number) {
+    setEvents(home.events.filter((_, i) => i !== index));
+  }
+
   function undoChanges() {
     setForm(cloneSite(savedCopy));
     setSaved(false);
@@ -345,6 +409,46 @@ export function WebsiteContentPage() {
       <div className="mt-5">{actions}</div>
 
       <form className="mt-8 space-y-6" onSubmit={onSubmit}>
+        <Section
+          title="Announcement bar"
+          hint="A coloured strip at the top of every public page, for registration, closures or good news. It stays until you switch it off."
+        >
+          <label className="flex items-center gap-3 text-sm font-medium text-slate-700">
+            <input
+              type="checkbox"
+              className="h-4 w-4"
+              checked={home.announcement.on}
+              onChange={(e) => setAnnouncement({ on: e.target.checked })}
+            />
+            Show the announcement on the website
+          </label>
+          <label className="block text-sm">
+            <span className="font-medium text-slate-700">Colour</span>
+            <select
+              className="mt-1.5 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+              value={home.announcement.tone}
+              onChange={(e) => setAnnouncement({ tone: e.target.value as ISiteAnnouncement['tone'] })}
+            >
+              <option value="info">Blue: general news</option>
+              <option value="urgent">Yellow: important or urgent</option>
+              <option value="celebrate">Green: good news</option>
+            </select>
+          </label>
+          <OptionalField label="Message (English)" rows={2} value={home.announcement.text} onChange={(v) => setAnnouncement({ text: v })} />
+          <OptionalField
+            label="Message (Amharic)"
+            rows={2}
+            value={home.announcement.textAm}
+            onChange={(v) => setAnnouncement({ textAm: v })}
+          />
+          <OptionalField
+            label="Link (optional)"
+            placeholder="/admissions or https://…"
+            value={home.announcement.link}
+            onChange={(v) => setAnnouncement({ link: v })}
+          />
+        </Section>
+
         <Section title="School identity" hint="Name and phone stay the same in both languages. Address and hours can differ.">
           <Field label="School name" value={form.schoolName} onChange={(v) => setForm((f) => ({ ...f, schoolName: v }))} />
           <Field label="Phone" value={form.phone} onChange={(v) => setForm((f) => ({ ...f, phone: v }))} />
@@ -486,6 +590,65 @@ export function WebsiteContentPage() {
           {editLang === 'en' ? (
             <Field label="Maps link" value={home.directionsUrl} onChange={(v) => setHome({ directionsUrl: v })} />
           ) : null}
+          <OptionalField
+            label="Telegram channel link (optional)"
+            placeholder="https://t.me/your_channel"
+            value={home.telegramUrl}
+            onChange={(v) => setHome({ telegramUrl: v })}
+          />
+          <p className="-mt-2 text-xs text-slate-500">When set, Telegram buttons appear in the header, footer, calendar page and a floating button.</p>
+        </Section>
+
+        <Section
+          title="School calendar"
+          hint="Dates shown on /calendar and the next three on the homepage. Past dates move to a separate list by themselves. Amharic visitors see Ethiopian calendar dates."
+        >
+          <Button type="button" variant="outline" size="sm" onClick={addEvent}>
+            <Plus />
+            Add date
+          </Button>
+          {home.events.length === 0 ? <p className="text-sm text-slate-500">No dates yet.</p> : null}
+          {home.events.map((event, i) => (
+            <div key={i} className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Date {i + 1}</p>
+                <Button type="button" size="sm" variant="outline" className="ml-auto text-red-700" onClick={() => removeEvent(i)}>
+                  <Trash2 />
+                  Remove
+                </Button>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-3">
+                <OptionalField label="Date" type="date" value={event.date} onChange={(v) => patchEvent(i, { date: v })} />
+                <OptionalField
+                  label="Last day (multi-day only)"
+                  type="date"
+                  value={event.endDate}
+                  onChange={(v) => patchEvent(i, { endDate: v })}
+                />
+                <label className="block text-sm">
+                  <span className="font-medium text-slate-700">Kind</span>
+                  <select
+                    className="mt-1.5 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                    value={event.kind}
+                    onChange={(e) => patchEvent(i, { kind: e.target.value as ISchoolEvent['kind'] })}
+                  >
+                    {SCHOOL_EVENT_KINDS.map((k) => (
+                      <option key={k} value={k}>
+                        {EVENT_KIND_LABELS[k]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <OptionalField label="Title (English)" value={event.title} onChange={(v) => patchEvent(i, { title: v })} />
+                <OptionalField label="Title (Amharic)" value={event.titleAm} onChange={(v) => patchEvent(i, { titleAm: v })} />
+              </div>
+              {!event.title.trim() || !event.date ? (
+                <p className="text-xs font-medium text-amber-700">A date and an English title are needed, or this row is not saved.</p>
+              ) : null}
+            </div>
+          ))}
         </Section>
 
         <Section title="Welcome">

@@ -1,15 +1,15 @@
 /** Local photos of DT Academy students. Git-tracked under apps/web/public/images. */
-export const STUDENT = '/images/hero-student.jpg';
+export const STUDENT = '/images/hero-student.webp';
 
 export const PHOTOS = {
-  classroom: '/images/classroom-writing.png',
-  children: '/images/classroom-smiles.png',
-  outdoors: '/images/playground.jpg',
-  student: '/images/play-together.png',
-  parent: '/images/classroom-smiles.png',
-  hands: '/images/classroom-hands.png',
-  hero: '/images/hero-classroom.jpg',
-  arrival: '/images/arrival.png',
+  classroom: '/images/classroom-writing.webp',
+  children: '/images/classroom-smiles.webp',
+  outdoors: '/images/playground.webp',
+  student: '/images/play-together.webp',
+  parent: '/images/classroom-smiles.webp',
+  hands: '/images/classroom-hands.webp',
+  hero: '/images/hero-classroom.webp',
+  arrival: '/images/arrival.webp',
 };
 
 export const LIBRARY_PHOTOS: { label: string; src: string }[] = [

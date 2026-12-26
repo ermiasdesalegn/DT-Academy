@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowUp, Bell, ChevronDown, Clock, GraduationCap, MapPin, Menu, Phone, X } from 'lucide-react';
+import { ArrowUp, Bell, CalendarDays, ChevronDown, Clock, GraduationCap, MapPin, Menu, Phone, Send, X } from 'lucide-react';
 import { DEFAULT_SITE_CONTENT } from '@dt-academy/types';
 import { useAuthStore } from '../../store/authStore';
 import { homePath } from '../../lib/homePath';
@@ -11,6 +11,7 @@ import { useFormat } from '../../hooks/useFormat';
 import { useT } from '../../hooks/useT';
 import { LanguageSwitch } from '../LanguageSwitch';
 import { btn, Crest, StarDoodle, SunDoodle, Wave } from '../site/kit';
+import { AnnouncementBar, FloatingContact, telHref } from '../site/extras';
 import { isFamilyRole, NAV as ROLE_NAV } from './nav';
 
 const PUBLIC_NAV = [
@@ -23,13 +24,20 @@ const PUBLIC_NAV = [
 ];
 
 const MORE_LINKS = [
+  { to: '/calendar', labelKey: 'nav.calendar' },
   { to: '/faq', labelKey: 'nav.faq' },
   { to: '/service', labelKey: 'nav.services' },
   { to: '/posts', labelKey: 'nav.challenges' },
 ];
 
-function telHref(phone: string) {
-  return `tel:${phone.replace(/[^\d+]/g, '')}`;
+
+/** Shown for a moment while a page's code loads on a slow connection. */
+function PageFallback() {
+  return (
+    <div className="flex min-h-[60vh] items-center justify-center" aria-busy="true">
+      <span className="h-10 w-10 animate-spin rounded-full border-4 border-school-maroon/15 border-t-school-maroon" />
+    </div>
+  );
 }
 
 export function WebsiteLayout() {
@@ -44,9 +52,12 @@ export function WebsiteLayout() {
     <div className={cn('flex min-h-screen flex-col', isPortal ? 'bg-slate-50 text-slate-800' : 'bg-school-paper text-school-ink')}>
       {isPortal ? <PortalHeader /> : <PublicHeader />}
       <main id="main" className="flex-1">
-        <Outlet />
+        <Suspense fallback={<PageFallback />}>
+          <Outlet />
+        </Suspense>
       </main>
       {isPortal ? null : <PublicFooter />}
+      {isPortal ? null : <FloatingContact />}
     </div>
   );
 }
@@ -113,6 +124,8 @@ function PublicHeader() {
         {t('site.skip')}
       </a>
 
+      <AnnouncementBar />
+
       {/* Utility bar */}
       <div className="bg-school-maroon-dark text-[13px] text-white/90">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2 sm:px-6">
@@ -131,6 +144,21 @@ function PublicHeader() {
             </span>
           </div>
           <div className="flex shrink-0 items-center gap-4">
+            <Link to="/calendar" className="hidden items-center gap-1.5 font-bold hover:text-white md:flex">
+              <CalendarDays size={14} className="text-school-sun" />
+              {t('nav.calendar')}
+            </Link>
+            {site.home.telegramUrl ? (
+              <a
+                href={site.home.telegramUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="hidden items-center gap-1.5 font-bold hover:text-white md:flex"
+              >
+                <Send size={14} className="text-school-sun" />
+                {t('site.telegram')}
+              </a>
+            ) : null}
             <span className="hidden items-center gap-4 sm:flex">{accountLinks}</span>
             <LanguageSwitch variant="dark" />
           </div>
@@ -247,6 +275,12 @@ function PublicHeader() {
                 <Phone size={18} />
                 {t('site.callUs')} · {site.phone}
               </a>
+              {site.home.telegramUrl ? (
+                <a href={site.home.telegramUrl} target="_blank" rel="noreferrer" className={cn(btn.light, 'text-[#1b7fb0]')}>
+                  <Send size={18} />
+                  {t('site.telegramJoin')}
+                </a>
+              ) : null}
             </div>
             <div className="mt-6 flex items-center gap-4 px-3 text-sm text-white/90">{accountLinks}</div>
           </nav>
@@ -305,6 +339,14 @@ function PublicFooter() {
                 <Clock size={18} className="mt-1 shrink-0 text-school-sun" />
                 {hours(site.hours)}
               </li>
+              {site.home.telegramUrl ? (
+                <li>
+                  <a href={site.home.telegramUrl} target="_blank" rel="noreferrer" className="flex gap-3 hover:text-white">
+                    <Send size={18} className="mt-1 shrink-0 text-school-sun" />
+                    {t('site.telegramJoin')}
+                  </a>
+                </li>
+              ) : null}
             </ul>
             <a
               href={site.home?.directionsUrl}
@@ -318,7 +360,7 @@ function PublicFooter() {
           </div>
         </div>
         <div className="relative border-t border-white/15">
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-5 text-sm text-white/70 sm:px-6">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 pb-24 pt-5 text-sm text-white/70 sm:px-6 md:pb-5">
             <p>{t('footer.copyright', { year: String(year) })}</p>
             <button
               type="button"
