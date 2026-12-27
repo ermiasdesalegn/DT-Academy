@@ -106,7 +106,7 @@ export function formatDisplayDate(locale: Locale, raw: string | Date): string {
   if (locale === 'am') {
     const e = toEthiopian(date);
     const month = ETH_MONTHS[e.month - 1] ?? '';
-    return `${formatNumber(locale, e.day)} ${month} ${formatNumber(locale, e.year)} ዓ.ም.`;
+    return `${formatNumber(locale, e.day)} ${month} ${e.year} ዓ.ም.`;
   }
   return new Intl.DateTimeFormat(intlLocale(locale), { day: 'numeric', month: 'long', year: 'numeric' }).format(date);
 }
@@ -130,4 +130,27 @@ export function formatGregorianMonth(locale: Locale, month1to12: number): string
   const i = Math.min(11, Math.max(0, month1to12 - 1));
   if (locale === 'am') return GREGORIAN_MONTHS_AM[i] ?? String(month1to12);
   return new Intl.DateTimeFormat('en-ET', { month: 'long' }).format(new Date(2020, i, 1));
+}
+
+const WEEKDAYS_AM = ['እሑድ', 'ሰኞ', 'ማክሰኞ', 'ረቡዕ', 'ሐሙስ', 'ዓርብ', 'ቅዳሜ'] as const;
+
+/** Pieces for a calendar date tile. Amharic uses the Ethiopian calendar, like formatDisplayDate. */
+export function dateTileParts(locale: Locale, date: Date): { day: string; month: string; weekday: string; monthYear: string } {
+  if (locale === 'am') {
+    const e = toEthiopian(date);
+    const month = ETH_MONTHS[e.month - 1] ?? '';
+    return {
+      day: formatNumber(locale, e.day),
+      month,
+      weekday: WEEKDAYS_AM[date.getDay()] ?? '',
+      monthYear: `${month} ${e.year} ዓ.ም.`,
+    };
+  }
+  const loc = intlLocale(locale);
+  return {
+    day: String(date.getDate()),
+    month: new Intl.DateTimeFormat(loc, { month: 'short' }).format(date),
+    weekday: new Intl.DateTimeFormat(loc, { weekday: 'short' }).format(date),
+    monthYear: new Intl.DateTimeFormat(loc, { month: 'long', year: 'numeric' }).format(date),
+  };
 }

@@ -29,6 +29,7 @@ import {
 } from './lib/ensureSiteContent';
 import { ensureUploadDir, UPLOAD_DIR } from './lib/uploads';
 import { isRetryable } from './lib/prisma';
+import { mountWebsite } from './lib/seo';
 
 const app = express();
 
@@ -63,14 +64,18 @@ app.use('/api', (_req, res) => {
 
 const webDist = path.resolve(__dirname, '../../web/dist');
 if (fs.existsSync(webDist)) {
-  app.use(express.static(webDist));
-  app.get('*', (req, res, next) => {
-    if (req.path.startsWith('/api') || req.path === '/health') {
-      next();
-      return;
-    }
-    res.sendFile(path.join(webDist, 'index.html'));
+  // Built JS/CSS file names change with every build, so browsers may keep them for a year.
+  app.use(
+    '/assets',
+    express.static(path.join(webDist, 'assets'), { immutable: true, maxAge: '1y', index: false })
+  );
+  // A file from an older build: answer 404 rather than the page, so the browser does not run HTML as code.
+  app.use('/assets', (_req, res) => {
+    res.status(404).end();
   });
+  // index: false so every page, "/" included, goes through mountWebsite and gets its own tags.
+  app.use(express.static(webDist, { index: false }));
+  mountWebsite(app, webDist);
 }
 
 app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {

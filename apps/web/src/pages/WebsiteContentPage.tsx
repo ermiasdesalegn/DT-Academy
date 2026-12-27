@@ -1,12 +1,12 @@
-import { useEffect, useId, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { DEFAULT_BLOG_POSTS, DEFAULT_BLOG_POSTS_AM, DEFAULT_HOME_PAGE_AM, DEFAULT_SITE_CONTENT, emptyBlogPost, mergeBlogPosts, mergeHomePage, mergeSiteCopyAm, type IBlogPost, type IHomePage, type ISiteContent, type ISiteLocaleCopy, BLOG_CATEGORY_VALUES } from '@dt-academy/types';
-import { ChevronDown, ChevronUp, ImagePlus, Plus, Trash2, Undo2 } from 'lucide-react';
+import { SCHOOL_EVENT_KINDS, type ISchoolEvent, type ISiteAnnouncement, DEFAULT_BLOG_POSTS, DEFAULT_BLOG_POSTS_AM, DEFAULT_HOME_PAGE_AM, DEFAULT_SITE_CONTENT, emptyBlogPost, mergeBlogPosts, mergeHomePage, mergeSiteCopyAm, type IBlogPost, type IHomePage, type ISiteContent, type ISiteLocaleCopy, BLOG_CATEGORY_VALUES } from '@dt-academy/types';
+import { ChevronDown, ChevronUp, Plus, Trash2, Undo2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { useSiteContent, useUpdateSiteContent, useUploadSiteImage } from '../hooks/useSiteContent';
 import { useT } from '../hooks/useT';
-import { LIBRARY_PHOTOS } from '../lib/schoolPhotos';
+import { Field, ImageField, OptionalField, Section } from '../components/website-editor/fields';
+import { AlumniEditor, GuessWhoEditor, ParentInfoEditor } from '../components/website-editor/CommunityEditor';
 
 function cloneSite(site: ISiteContent): ISiteContent {
   return JSON.parse(JSON.stringify(site)) as ISiteContent;
@@ -25,149 +25,14 @@ const LOCALE_COPY_FIELDS: { key: keyof ISiteLocaleCopy; label: string; rows?: nu
   { key: 'footerBlurb', label: 'Footer paragraph', rows: 4 },
 ];
 
-function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
-  return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <h2 className="text-base font-semibold text-slate-900">{title}</h2>
-      {hint ? <p className="mt-1 text-sm text-slate-500">{hint}</p> : null}
-      <div className="mt-4 space-y-4">{children}</div>
-    </section>
-  );
-}
+const EVENT_KIND_LABELS: Record<ISchoolEvent['kind'], string> = {
+  term: 'Term dates',
+  holiday: 'Holiday',
+  exam: 'Exams',
+  meeting: 'Parent meeting',
+  event: 'School event',
+};
 
-function Field({
-  label,
-  value,
-  onChange,
-  rows,
-}: {
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  rows?: number;
-}) {
-  return (
-    <label className="block text-sm">
-      <span className="font-medium text-slate-700">{label}</span>
-      {rows ? (
-        <textarea
-          required
-          rows={rows}
-          className="mt-1.5 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-        />
-      ) : (
-        <Input required className="mt-1.5" value={value} onChange={(e) => onChange(e.target.value)} />
-      )}
-    </label>
-  );
-}
-
-function ImageField({
-  label,
-  src,
-  uploading,
-  onFile,
-  onPickSrc,
-  layout = 'row',
-}: {
-  label: string;
-  src: string;
-  uploading: boolean;
-  onFile: (file: File) => void;
-  onPickSrc: (src: string) => void;
-  layout?: 'row' | 'tile';
-}) {
-  const t = useT();
-  const inputId = useId();
-  const inLibrary = LIBRARY_PHOTOS.some((p) => p.src === src);
-
-  function pick(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (file) onFile(file);
-    e.target.value = '';
-  }
-
-  const fileInput = (
-    <input
-      id={inputId}
-      type="file"
-      accept="image/jpeg,image/png,image/webp,image/gif"
-      disabled={uploading}
-      className="hidden"
-      onChange={pick}
-    />
-  );
-
-  const library = (
-    <label className="block text-xs font-medium text-slate-600">
-      School photo library
-      <select
-        className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-        value={inLibrary ? src : ''}
-        onChange={(e) => {
-          if (e.target.value) onPickSrc(e.target.value);
-        }}
-      >
-        <option value="">{inLibrary ? 'Library photo selected' : 'Choose a lasting photo'}</option>
-        {LIBRARY_PHOTOS.map((p) => (
-          <option key={`${p.src}-${p.label}`} value={p.src}>
-            {p.label}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
-
-  const uploadNote = (
-    <p className="text-[11px] leading-snug text-slate-500">{t('websiteEditor.uploadNote')}</p>
-  );
-
-  if (layout === 'tile') {
-    return (
-      <article className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-        <div className="aspect-[4/3] bg-slate-100">
-          <img src={src} alt="" className="h-full w-full object-cover" />
-        </div>
-        <div className="flex flex-1 flex-col gap-2 p-3">
-          <p className="text-sm font-semibold text-slate-800">{label}</p>
-          {library}
-          {fileInput}
-          <Button type="button" variant="outline" size="sm" className="w-full" disabled={uploading} onClick={() => document.getElementById(inputId)?.click()}>
-            <ImagePlus />
-            {uploading ? t('websiteEditor.uploading') : t('websiteEditor.uploadMedia')}
-          </Button>
-          {uploadNote}
-          <p className="break-all text-[11px] leading-snug text-slate-400" title={src}>
-            {src}
-          </p>
-        </div>
-      </article>
-    );
-  }
-
-  return (
-    <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50/80">
-      <p className="border-b border-slate-200 px-4 py-2 text-sm font-semibold text-slate-800">{label}</p>
-      <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-start">
-        <img src={src} alt="" className="h-40 w-full rounded-lg object-cover ring-1 ring-slate-200 sm:h-36 sm:w-56 sm:shrink-0" />
-        <div className="min-w-0 flex-1 space-y-3">
-          {library}
-          {fileInput}
-          <Button type="button" variant="outline" size="sm" disabled={uploading} onClick={() => document.getElementById(inputId)?.click()}>
-            <ImagePlus />
-            {uploading ? t('websiteEditor.uploading') : t('websiteEditor.uploadMedia')}
-          </Button>
-          {uploadNote}
-          <p className="break-all text-xs text-slate-400" title={src}>
-            {src}
-          </p>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 export function WebsiteContentPage() {
   const t = useT();
@@ -201,6 +66,10 @@ export function WebsiteContentPage() {
 
   function setHome(patch: Partial<IHomePage>) {
     setForm((f) => ({ ...f, home: { ...f.home, ...patch } }));
+  }
+
+  function updateHome(fn: (home: IHomePage) => IHomePage) {
+    setForm((f) => ({ ...f, home: fn(f.home) }));
   }
 
   function setTextHome(patch: Partial<IHomePage>) {
@@ -268,6 +137,28 @@ export function WebsiteContentPage() {
     next[index] = next[j]!;
     next[j] = tmp;
     setTextBlog(next);
+  }
+
+  function setAnnouncement(patch: Partial<ISiteAnnouncement>) {
+    setForm((f) => ({ ...f, home: { ...f.home, announcement: { ...f.home.announcement, ...patch } } }));
+  }
+
+  function setEvents(next: ISchoolEvent[]) {
+    setForm((f) => ({ ...f, home: { ...f.home, events: next } }));
+  }
+
+  function patchEvent(index: number, patch: Partial<ISchoolEvent>) {
+    setEvents(home.events.map((e, i) => (i === index ? { ...e, ...patch } : e)));
+  }
+
+  function addEvent() {
+    const d = new Date();
+    const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    setEvents([...home.events, { date: iso, endDate: '', kind: 'event', title: '', titleAm: '' }]);
+  }
+
+  function removeEvent(index: number) {
+    setEvents(home.events.filter((_, i) => i !== index));
   }
 
   function undoChanges() {
@@ -345,6 +236,46 @@ export function WebsiteContentPage() {
       <div className="mt-5">{actions}</div>
 
       <form className="mt-8 space-y-6" onSubmit={onSubmit}>
+        <Section
+          title="Announcement bar"
+          hint="A coloured strip at the top of every public page, for registration, closures or good news. It stays until you switch it off."
+        >
+          <label className="flex items-center gap-3 text-sm font-medium text-slate-700">
+            <input
+              type="checkbox"
+              className="h-4 w-4"
+              checked={home.announcement.on}
+              onChange={(e) => setAnnouncement({ on: e.target.checked })}
+            />
+            Show the announcement on the website
+          </label>
+          <label className="block text-sm">
+            <span className="font-medium text-slate-700">Colour</span>
+            <select
+              className="mt-1.5 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+              value={home.announcement.tone}
+              onChange={(e) => setAnnouncement({ tone: e.target.value as ISiteAnnouncement['tone'] })}
+            >
+              <option value="info">Blue: general news</option>
+              <option value="urgent">Yellow: important or urgent</option>
+              <option value="celebrate">Green: good news</option>
+            </select>
+          </label>
+          <OptionalField label="Message (English)" rows={2} value={home.announcement.text} onChange={(v) => setAnnouncement({ text: v })} />
+          <OptionalField
+            label="Message (Amharic)"
+            rows={2}
+            value={home.announcement.textAm}
+            onChange={(v) => setAnnouncement({ textAm: v })}
+          />
+          <OptionalField
+            label="Link (optional)"
+            placeholder="/admissions or https://…"
+            value={home.announcement.link}
+            onChange={(v) => setAnnouncement({ link: v })}
+          />
+        </Section>
+
         <Section title="School identity" hint="Name and phone stay the same in both languages. Address and hours can differ.">
           <Field label="School name" value={form.schoolName} onChange={(v) => setForm((f) => ({ ...f, schoolName: v }))} />
           <Field label="Phone" value={form.phone} onChange={(v) => setForm((f) => ({ ...f, phone: v }))} />
@@ -486,7 +417,72 @@ export function WebsiteContentPage() {
           {editLang === 'en' ? (
             <Field label="Maps link" value={home.directionsUrl} onChange={(v) => setHome({ directionsUrl: v })} />
           ) : null}
+          <OptionalField
+            label="Telegram channel link (optional)"
+            placeholder="https://t.me/your_channel"
+            value={home.telegramUrl}
+            onChange={(v) => setHome({ telegramUrl: v })}
+          />
+          <p className="-mt-2 text-xs text-slate-500">When set, Telegram buttons appear in the header, footer, calendar page and a floating button.</p>
         </Section>
+
+        <Section
+          title="School calendar"
+          hint="Dates shown on /calendar and the next three on the homepage. Past dates move to a separate list by themselves. Amharic visitors see Ethiopian calendar dates."
+        >
+          <Button type="button" variant="outline" size="sm" onClick={addEvent}>
+            <Plus />
+            Add date
+          </Button>
+          {home.events.length === 0 ? <p className="text-sm text-slate-500">No dates yet.</p> : null}
+          {home.events.map((event, i) => (
+            <div key={i} className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Date {i + 1}</p>
+                <Button type="button" size="sm" variant="outline" className="ml-auto text-red-700" onClick={() => removeEvent(i)}>
+                  <Trash2 />
+                  Remove
+                </Button>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-3">
+                <OptionalField label="Date" type="date" value={event.date} onChange={(v) => patchEvent(i, { date: v })} />
+                <OptionalField
+                  label="Last day (multi-day only)"
+                  type="date"
+                  value={event.endDate}
+                  onChange={(v) => patchEvent(i, { endDate: v })}
+                />
+                <label className="block text-sm">
+                  <span className="font-medium text-slate-700">Kind</span>
+                  <select
+                    className="mt-1.5 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                    value={event.kind}
+                    onChange={(e) => patchEvent(i, { kind: e.target.value as ISchoolEvent['kind'] })}
+                  >
+                    {SCHOOL_EVENT_KINDS.map((k) => (
+                      <option key={k} value={k}>
+                        {EVENT_KIND_LABELS[k]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <OptionalField label="Title (English)" value={event.title} onChange={(v) => patchEvent(i, { title: v })} />
+                <OptionalField label="Title (Amharic)" value={event.titleAm} onChange={(v) => patchEvent(i, { titleAm: v })} />
+              </div>
+              {!event.title.trim() || !event.date ? (
+                <p className="text-xs font-medium text-amber-700">A date and an English title are needed, or this row is not saved.</p>
+              ) : null}
+            </div>
+          ))}
+        </Section>
+
+        <ParentInfoEditor home={home} updateHome={updateHome} />
+
+        <AlumniEditor home={home} updateHome={updateHome} busyKey={busyKey} replaceImage={replaceImage} />
+
+        <GuessWhoEditor home={home} updateHome={updateHome} busyKey={busyKey} replaceImage={replaceImage} />
 
         <Section title="Welcome">
           <Field label="Eyebrow" value={textHome.welcomeEyebrow} onChange={(v) => setTextHome({ welcomeEyebrow: v })} />

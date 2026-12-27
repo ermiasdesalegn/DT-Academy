@@ -1,43 +1,52 @@
 import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
-import { useEffect, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useState, type ComponentType, type ReactNode } from 'react';
 import { WebsiteLayout } from './components/layouts/WebsiteLayout';
 import { ProtectedRoute } from './components/layouts/ProtectedRoute';
 import { StaffLayout } from './components/layouts/StaffLayout';
 import { RoleGate } from './components/layouts/RoleGate';
 import { homePath } from './lib/homePath';
 import { useAuthStore } from './store/authStore';
-import { LoginPage } from './pages/LoginPage';
 import { HomePage } from './pages/public/Home';
-import { AboutPage } from './pages/public/About';
-import { AcademicsPage } from './pages/public/Academics';
-import { AdmissionsPage } from './pages/public/Admissions';
-import { ContactPage } from './pages/public/Contact';
-import { ServicePage } from './pages/public/Service';
-import { BlogPage } from './pages/public/Blog';
-import { BlogPostPage } from './pages/public/BlogPost';
-import { FaqPage } from './pages/public/Faq';
-import { PostsPage } from './pages/public/PostsPage';
-import { StaffDashboard } from './pages/StaffDashboard';
-import { TeacherDashboard } from './pages/TeacherDashboard';
-import { GradeSheetPage } from './pages/GradeSheetPage';
-import { AttendancePage } from './pages/AttendancePage';
-import { SheetsQueuePage } from './pages/SheetsQueuePage';
-import { AnnouncementsPage } from './pages/AnnouncementsPage';
-import { FamilyDashboard } from './pages/FamilyDashboard';
 // import { PayTuitionPage } from './pages/PayTuitionPage';
-import { AdminDashboard } from './pages/AdminDashboard';
-import { AdmitStudentPage } from './pages/AdmitStudentPage';
-import { JoinRequestsPage } from './pages/JoinRequestsPage';
-import { WebsiteContentPage } from './pages/WebsiteContentPage';
 // import { TuitionOfficePage } from './pages/TuitionOfficePage';
-import { ClassesOfficePage } from './pages/ClassesOfficePage';
-import { PersonHistoryPage } from './pages/PersonHistoryPage';
-import { MemorialsPage } from './pages/MemorialsPage';
-import { AdminPostsPage } from './pages/AdminPostsPage';
-import { NotFoundPage } from './pages/NotFoundPage';
 import { ScreenLoader } from './components/ScreenLoader';
 import { useLocaleStore } from './store/localeStore';
 import { useT } from './hooks/useT';
+
+/** Load a page only when it is first visited, so the home page stays small. */
+function lazyPage<K extends string>(load: () => Promise<Record<K, ComponentType>>, name: K) {
+  return lazy(() => load().then((m) => ({ default: m[name] })));
+}
+
+const LoginPage = lazyPage(() => import('./pages/LoginPage'), 'LoginPage');
+const AboutPage = lazyPage(() => import('./pages/public/About'), 'AboutPage');
+const AcademicsPage = lazyPage(() => import('./pages/public/Academics'), 'AcademicsPage');
+const AdmissionsPage = lazyPage(() => import('./pages/public/Admissions'), 'AdmissionsPage');
+const ContactPage = lazyPage(() => import('./pages/public/Contact'), 'ContactPage');
+const ServicePage = lazyPage(() => import('./pages/public/Service'), 'ServicePage');
+const BlogPage = lazyPage(() => import('./pages/public/Blog'), 'BlogPage');
+const BlogPostPage = lazyPage(() => import('./pages/public/BlogPost'), 'BlogPostPage');
+const CalendarPage = lazyPage(() => import('./pages/public/Calendar'), 'CalendarPage');
+const ParentsPage = lazyPage(() => import('./pages/public/Parents'), 'ParentsPage');
+const AlumniPage = lazyPage(() => import('./pages/public/Alumni'), 'AlumniPage');
+const FaqPage = lazyPage(() => import('./pages/public/Faq'), 'FaqPage');
+const PostsPage = lazyPage(() => import('./pages/public/PostsPage'), 'PostsPage');
+const StaffDashboard = lazyPage(() => import('./pages/StaffDashboard'), 'StaffDashboard');
+const TeacherDashboard = lazyPage(() => import('./pages/TeacherDashboard'), 'TeacherDashboard');
+const GradeSheetPage = lazyPage(() => import('./pages/GradeSheetPage'), 'GradeSheetPage');
+const AttendancePage = lazyPage(() => import('./pages/AttendancePage'), 'AttendancePage');
+const SheetsQueuePage = lazyPage(() => import('./pages/SheetsQueuePage'), 'SheetsQueuePage');
+const AnnouncementsPage = lazyPage(() => import('./pages/AnnouncementsPage'), 'AnnouncementsPage');
+const FamilyDashboard = lazyPage(() => import('./pages/FamilyDashboard'), 'FamilyDashboard');
+const AdminDashboard = lazyPage(() => import('./pages/AdminDashboard'), 'AdminDashboard');
+const AdmitStudentPage = lazyPage(() => import('./pages/AdmitStudentPage'), 'AdmitStudentPage');
+const JoinRequestsPage = lazyPage(() => import('./pages/JoinRequestsPage'), 'JoinRequestsPage');
+const WebsiteContentPage = lazyPage(() => import('./pages/WebsiteContentPage'), 'WebsiteContentPage');
+const ClassesOfficePage = lazyPage(() => import('./pages/ClassesOfficePage'), 'ClassesOfficePage');
+const PersonHistoryPage = lazyPage(() => import('./pages/PersonHistoryPage'), 'PersonHistoryPage');
+const MemorialsPage = lazyPage(() => import('./pages/MemorialsPage'), 'MemorialsPage');
+const AdminPostsPage = lazyPage(() => import('./pages/AdminPostsPage'), 'AdminPostsPage');
+const NotFoundPage = lazyPage(() => import('./pages/NotFoundPage'), 'NotFoundPage');
 
 function LocaleRoot({ children }: { children: ReactNode }) {
   useLocaleStore((s) => s.locale);
@@ -57,7 +66,11 @@ function Boot() {
     return <ScreenLoader label={t('boot.session')} />;
   }
 
-  return <Outlet />;
+  return (
+    <Suspense fallback={<ScreenLoader label={t('boot.session')} />}>
+      <Outlet />
+    </Suspense>
+  );
 }
 
 function GuestOnly() {
@@ -115,6 +128,9 @@ export default function App() {
           <Route path="/blog/:slug" element={<BlogPostPage />} />
           <Route path="/posts" element={<PostsPage />} />
           <Route path="/faq" element={<FaqPage />} />
+          <Route path="/calendar" element={<CalendarPage />} />
+          <Route path="/parents" element={<ParentsPage />} />
+          <Route path="/alumni" element={<AlumniPage />} />
 
           <Route element={<ProtectedRoute />}>
             <Route element={<RoleGate allow={['PARENT', 'STUDENT']} />}>

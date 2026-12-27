@@ -13,6 +13,19 @@ export default defineConfig({
       '@': path.resolve(rootDir, 'src'),
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        // Framework code changes rarely: keep it in its own file so browsers keep it cached between site updates.
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return undefined;
+          if (/[\\/]node_modules[\\/](react|react-dom|scheduler|react-router|react-router-dom)[\\/]/.test(id)) return 'react';
+          if (/[\\/]node_modules[\\/](@tanstack|axios|zustand)[\\/]/.test(id)) return 'data';
+          return undefined;
+        },
+      },
+    },
+  },
   server: {
     host: true,
     port: 5173,

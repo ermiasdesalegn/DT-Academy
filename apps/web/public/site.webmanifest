@@ -1,0 +1,13 @@
+{
+  "name": "DT Academy",
+  "short_name": "DT Academy",
+  "description": "Kindergarten to Grade 8 school in Debre Tabor, Ethiopia.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fbf7f0",
+  "theme_color": "#7a1f2b",
+  "icons": [
+    { "src": "/icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

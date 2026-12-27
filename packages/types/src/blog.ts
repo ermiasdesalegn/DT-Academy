@@ -22,9 +22,9 @@ export const BLOG_CATEGORIES: Array<BlogCategory | 'All'> = [
 export const BLOG_CATEGORY_VALUES: BlogCategory[] = ['Notice', 'School life', 'Academics', 'Admissions'];
 
 const IMG = {
-  arrival: '/images/arrival.png',
-  hands: '/images/classroom-hands.png',
-  children: '/images/classroom-smiles.png',
+  arrival: '/images/arrival.webp',
+  hands: '/images/classroom-hands.webp',
+  children: '/images/classroom-smiles.webp',
 };
 
 export const DEFAULT_BLOG_POSTS: IBlogPost[] = [

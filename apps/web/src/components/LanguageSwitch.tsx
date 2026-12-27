@@ -25,7 +25,7 @@ export function LanguageSwitch({ variant = 'dark' }: { variant?: 'dark' | 'light
           'rounded-full px-2.5 py-1',
           locale === 'en'
             ? dark
-              ? 'bg-white text-[#1A2B3C]'
+              ? 'bg-white text-school-ink'
               : 'bg-white text-slate-900 shadow-sm'
             : dark
               ? 'text-white/70 hover:text-white'
@@ -42,7 +42,7 @@ export function LanguageSwitch({ variant = 'dark' }: { variant?: 'dark' | 'light
           'rounded-full px-2.5 py-1',
           locale === 'am'
             ? dark
-              ? 'bg-white text-[#1A2B3C]'
+              ? 'bg-white text-school-ink'
               : 'bg-white text-slate-900 shadow-sm'
             : dark
               ? 'text-white/70 hover:text-white'

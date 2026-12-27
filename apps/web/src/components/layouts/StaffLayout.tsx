@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { ChevronDown, GraduationCap, LogOut } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
@@ -141,7 +141,9 @@ export function StaffLayout() {
           </div>
         </header>
         <main className="flex-1 px-6 py-6">
-          <Outlet />
+          <Suspense fallback={<div className="min-h-[50vh]" aria-busy="true" />}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
     </div>
