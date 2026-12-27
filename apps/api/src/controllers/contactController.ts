@@ -1,5 +1,8 @@
 import type { Request, Response } from 'express';
-import { sendContactEmail, type ContactMessage } from '../lib/mail';
+import type { IContactMessage } from '@dt-academy/types';
+import { isEmailConfigured, sendContactEmail, type ContactMessage } from '../lib/mail';
+import { prisma } from '../lib/prisma';
+import { isTelegramConfigured, sendContactTelegram } from '../lib/telegram';
 
 const WINDOW_MS = 15 * 60 * 1000;
 const MAX_PER_WINDOW = 5;
@@ -53,10 +56,109 @@ export async function submitContact(req: Request, res: Response): Promise<void> 
     res.status(400).json({ message: 'Enter your name, a working phone, and a short message.' });
     return;
   }
-  const result = await sendContactEmail(parsed);
-  if (!result.ok) {
-    res.status(result.status).json({ message: result.message });
+  // Save first, so the message is kept even if Telegram or email is down.
+  let savedId: string | null = null;
+  try {
+    const row = await prisma.contactMessage.create({
+      data: {
+        name: parsed.name,
+        phone: parsed.phone,
+        email: parsed.email ?? null,
+        message: parsed.message,
+        topic: parsed.topic ?? 'contact',
+      },
+      select: { id: true },
+    });
+    savedId = row.id;
+  } catch (err) {
+    console.error('[contact] could not save message', err instanceof Error ? err.message : err);
+  }
+
+  const [telegramSent, emailResult] = await Promise.all([
+    sendContactTelegram(parsed),
+    isEmailConfigured()
+      ? sendContactEmail(parsed).catch((err: unknown) => {
+          console.error('[contact] email failed', err instanceof Error ? err.message : err);
+          return { ok: false as const, status: 502, message: '' };
+        })
+      : Promise.resolve(null),
+  ]);
+
+  if (savedId && telegramSent) {
+    await prisma.contactMessage
+      .update({ where: { id: savedId }, data: { telegramSent: true } })
+      .catch(() => undefined);
+  }
+
+  const delivered = Boolean(savedId) || telegramSent || Boolean(emailResult?.ok);
+  if (!delivered) {
+    if (!isTelegramConfigured() && !isEmailConfigured()) {
+      // Nothing is set up at all: keep the old development behaviour.
+      const fallback = await sendContactEmail(parsed);
+      if (fallback.ok) {
+        res.json({ ok: true });
+        return;
+      }
+    }
+    res.status(503).json({ message: 'Could not send the message. Call the office or try again later.' });
     return;
   }
   res.json({ ok: true });
+}
+
+type MessageRow = {
+  id: string;
+  name: string;
+  phone: string;
+  email: string | null;
+  message: string;
+  topic: string;
+  telegramSent: boolean;
+  handledAt: Date | null;
+  createdAt: Date;
+  handledBy?: { name: string } | null;
+};
+
+function mapMessage(row: MessageRow): IContactMessage {
+  return {
+    _id: row.id,
+    name: row.name,
+    phone: row.phone,
+    ...(row.email ? { email: row.email } : {}),
+    message: row.message,
+    topic: row.topic === 'alumni' ? 'alumni' : 'contact',
+    telegramSent: row.telegramSent,
+    ...(row.handledAt ? { handledAt: row.handledAt.toISOString() } : {}),
+    ...(row.handledBy?.name ? { handledByName: row.handledBy.name } : {}),
+    createdAt: row.createdAt.toISOString(),
+  };
+}
+
+/** Staff inbox: newest first. `?status=open` (default), `handled` or `all`. */
+export async function listContactMessages(req: Request, res: Response): Promise<void> {
+  const status = req.query.status === 'handled' || req.query.status === 'all' ? req.query.status : 'open';
+  const rows = await prisma.contactMessage.findMany({
+    where: status === 'all' ? undefined : { handledAt: status === 'open' ? null : { not: null } },
+    orderBy: { createdAt: 'desc' },
+    take: 200,
+    include: { handledBy: { select: { name: true } } },
+  });
+  res.json({ messages: rows.map(mapMessage) });
+}
+
+/** Mark a message as dealt with, or (with `{ handled: false }`) open it again. */
+export async function setContactMessageHandled(req: Request, res: Response): Promise<void> {
+  const id = String(req.params.id ?? '');
+  const handled = (req.body as { handled?: unknown } | undefined)?.handled !== false;
+  const found = await prisma.contactMessage.findUnique({ where: { id }, select: { id: true } });
+  if (!found) {
+    res.status(404).json({ message: 'Message not found' });
+    return;
+  }
+  const row = await prisma.contactMessage.update({
+    where: { id },
+    data: handled ? { handledAt: new Date(), handledById: req.user?.id ?? null } : { handledAt: null, handledById: null },
+    include: { handledBy: { select: { name: true } } },
+  });
+  res.json({ message: mapMessage(row) });
 }
