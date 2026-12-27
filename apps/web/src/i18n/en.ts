@@ -504,6 +504,9 @@ export const en = {
     reportBody: 'Teachers record marks through the term and the Director signs every official report. Parents follow progress through the family login.',
   },
   blog: {
+    share: 'Share this notice:',
+    copyLink: 'Copy link',
+    copied: 'Link copied',
     eyebrow: 'News',
     title: 'School news & stories',
     intro: 'Notices from the office and happy moments from our classrooms in Debre Tabor.',

@@ -6,6 +6,7 @@ import { useLocalizedSite } from '../../hooks/useLocalizedSite';
 import { useFormat } from '../../hooks/useFormat';
 import { useT } from '../../hooks/useT';
 import { cn } from '../../lib/utils';
+import { ShareRow } from '../../components/site/ShareRow';
 import { ArticleCard, CATEGORY_TONE } from './Blog';
 
 export function BlogPostPage() {
@@ -51,6 +52,7 @@ export function BlogPostPage() {
               {p}
             </p>
           ))}
+          <ShareRow title={post.title} />
         </div>
       </article>
       {more.length > 0 ? (
