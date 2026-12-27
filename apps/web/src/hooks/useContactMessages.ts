@@ -32,3 +32,22 @@ export function useSetMessageHandled() {
     },
   });
 }
+
+export type TelegramStatus =
+  | { configured: false }
+  | { configured: true; ok: true; botName: string; chatTitle: string }
+  | { configured: true; ok: false; problem: string };
+
+export function useTelegramStatus() {
+  return useQuery({
+    queryKey: ['telegram-status'],
+    queryFn: async () => (await api.get<TelegramStatus>('/contact/telegram')).data,
+    staleTime: 5 * 60_000,
+  });
+}
+
+export function useTelegramTest() {
+  return useMutation({
+    mutationFn: async () => (await api.post<{ ok: true }>('/contact/telegram/test')).data,
+  });
+}

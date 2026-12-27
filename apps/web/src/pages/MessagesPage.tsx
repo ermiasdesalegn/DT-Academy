@@ -1,9 +1,16 @@
 import { useState } from 'react';
-import { Check, RotateCcw, Phone, Mail } from 'lucide-react';
+import axios from 'axios';
+import { Check, RotateCcw, Phone, Mail, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PageLoader } from '../components/layouts/PageLoader';
 import { PageHeader } from '../components/layouts/Page';
-import { useContactMessages, useSetMessageHandled, type MessageFilter } from '../hooks/useContactMessages';
+import {
+  useContactMessages,
+  useSetMessageHandled,
+  useTelegramStatus,
+  useTelegramTest,
+  type MessageFilter,
+} from '../hooks/useContactMessages';
 import { useT } from '../hooks/useT';
 
 const FILTERS: { id: MessageFilter; key: string }[] = [
@@ -33,6 +40,7 @@ export function MessagesPage() {
   return (
     <div>
       <PageHeader title={t('messagesOffice.title')} subtitle={t('messagesOffice.hint')} />
+      <TelegramPanel />
 
       <div className="inline-flex rounded-full bg-slate-100 p-0.5 text-sm font-semibold" role="group">
         {FILTERS.map((f) => (
@@ -122,6 +130,58 @@ export function MessagesPage() {
         </ul>
       )}
       {error ? <p className="mt-4 text-sm text-red-600">{error}</p> : null}
+    </div>
+  );
+}
+
+function TelegramPanel() {
+  const t = useT();
+  const status = useTelegramStatus();
+  const test = useTelegramTest();
+  const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
+  const s = status.data;
+
+  function sendTest() {
+    setResult(null);
+    test
+      .mutateAsync()
+      .then(() => setResult({ ok: true, text: t('messagesOffice.tgTestSent') }))
+      .catch((err: unknown) => {
+        const msg =
+          axios.isAxiosError(err) && err.response?.data && typeof err.response.data === 'object' && 'message' in err.response.data
+            ? String((err.response.data as { message: string }).message)
+            : t('messagesOffice.tgTestFailed');
+        setResult({ ok: false, text: msg });
+      });
+  }
+
+  let tone = 'border-slate-200 bg-slate-50 text-slate-700';
+  let text = t('messagesOffice.tgChecking');
+  if (status.isError) {
+    text = t('messagesOffice.tgCheckFailed');
+  } else if (s && !s.configured) {
+    tone = 'border-amber-200 bg-amber-50 text-amber-950';
+    text = t('messagesOffice.tgNotSetUp');
+  } else if (s && s.configured && !s.ok) {
+    tone = 'border-red-200 bg-red-50 text-red-900';
+    text = t('messagesOffice.tgProblem', { problem: s.problem });
+  } else if (s && s.configured && s.ok) {
+    tone = 'border-emerald-200 bg-emerald-50 text-emerald-950';
+    text = t('messagesOffice.tgConnected', { bot: s.botName, chat: s.chatTitle });
+  }
+
+  return (
+    <div className={`mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm ${tone}`}>
+      <p className="min-w-0 flex-1">{text}</p>
+      {s && s.configured ? (
+        <Button type="button" size="sm" variant="outline" disabled={test.isPending} onClick={sendTest}>
+          <Send />
+          {test.isPending ? t('messagesOffice.tgSending') : t('messagesOffice.tgTest')}
+        </Button>
+      ) : null}
+      {result ? (
+        <p className={`w-full text-xs ${result.ok ? 'text-emerald-800' : 'text-red-700'}`}>{result.text}</p>
+      ) : null}
     </div>
   );
 }
