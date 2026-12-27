@@ -3,6 +3,7 @@ import path from 'node:path';
 import type { Express, Request, Response } from 'express';
 import { DEFAULT_SITE_CONTENT, type ISiteContent } from '@dt-academy/types';
 import { loadSiteContent } from '../controllers/siteContentController';
+import { schoolCalendarIcs } from './calendarIcs';
 
 /**
  * Search and share-preview support for the public website.
@@ -295,6 +296,15 @@ export function mountWebsite(app: Express, webDist: string): void {
   app.get('/sitemap.xml', async (req: Request, res: Response) => {
     const s = await siteContent();
     res.type('application/xml').set('Cache-Control', 'public, max-age=3600').send(sitemapXml(siteOrigin(req), s));
+  });
+
+  app.get('/calendar.ics', async (req: Request, res: Response) => {
+    const s = await siteContent();
+    res
+      .type('text/calendar; charset=utf-8')
+      .set('Cache-Control', 'public, max-age=1800')
+      .set('Content-Disposition', 'inline; filename="dt-academy-calendar.ics"')
+      .send(schoolCalendarIcs(s.home?.events ?? [], { schoolName: s.schoolName || 'DT Academy', origin: siteOrigin(req) }));
   });
 
   app.get('*', async (req: Request, res: Response, next) => {
