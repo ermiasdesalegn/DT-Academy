@@ -197,7 +197,7 @@ export function WebsiteContentPage() {
 
   const actions = (
     <div className="flex flex-wrap items-center gap-3">
-      <Button type="submit" disabled={save.isPending || Boolean(busyKey) || !dirty}>
+      <Button type="submit" form="website-content-form" disabled={save.isPending || Boolean(busyKey) || !dirty}>
         {save.isPending ? t('websiteEditor.saving') : t('websiteEditor.save')}
       </Button>
       <Button type="button" variant="outline" disabled={!dirty || save.isPending || Boolean(busyKey)} onClick={undoChanges}>
@@ -235,7 +235,7 @@ export function WebsiteContentPage() {
       </div>
       <div className="mt-5">{actions}</div>
 
-      <form className="mt-8 space-y-6" onSubmit={onSubmit}>
+      <form id="website-content-form" className="mt-8 space-y-6" onSubmit={onSubmit}>
         <Section
           title="Announcement bar"
           hint="A coloured strip at the top of every public page, for registration, closures or good news. It stays until you switch it off."
