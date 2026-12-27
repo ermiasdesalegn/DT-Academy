@@ -157,7 +157,8 @@ export async function listContactMessages(req: Request, res: Response): Promise<
   const rows = await prisma.contactMessage.findMany({
     where: status === 'all' ? undefined : { handledAt: status === 'open' ? null : { not: null } },
     orderBy: { createdAt: 'desc' },
-    take: 200,
+    // The full list is used for the Excel download, so allow more there.
+    take: status === 'all' ? 2000 : 200,
     include: { handledBy: { select: { name: true } } },
   });
   res.json({ messages: rows.map(mapMessage) });
