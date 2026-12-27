@@ -9,8 +9,12 @@ export type ContactMessage = {
   topic?: 'alumni';
 };
 
+export function isEmailConfigured(): boolean {
+  return Boolean(env.resendApiKey && env.contactTo);
+}
+
 export async function sendContactEmail(input: ContactMessage): Promise<{ ok: true } | { ok: false; status: number; message: string }> {
-  const configured = Boolean(env.resendApiKey && env.contactTo);
+  const configured = isEmailConfigured();
   if (!configured) {
     if (env.nodeEnv === 'production') {
       return { ok: false, status: 503, message: 'The office inbox is not configured yet. Call the school phone.' };

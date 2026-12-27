@@ -41,6 +41,7 @@ const FamilyDashboard = lazyPage(() => import('./pages/FamilyDashboard'), 'Famil
 const AdminDashboard = lazyPage(() => import('./pages/AdminDashboard'), 'AdminDashboard');
 const AdmitStudentPage = lazyPage(() => import('./pages/AdmitStudentPage'), 'AdmitStudentPage');
 const JoinRequestsPage = lazyPage(() => import('./pages/JoinRequestsPage'), 'JoinRequestsPage');
+const MessagesPage = lazyPage(() => import('./pages/MessagesPage'), 'MessagesPage');
 const WebsiteContentPage = lazyPage(() => import('./pages/WebsiteContentPage'), 'WebsiteContentPage');
 const ClassesOfficePage = lazyPage(() => import('./pages/ClassesOfficePage'), 'ClassesOfficePage');
 const PersonHistoryPage = lazyPage(() => import('./pages/PersonHistoryPage'), 'PersonHistoryPage');
@@ -107,6 +108,7 @@ export default function App() {
               <Route path="/admin/people/:id/history" element={<PersonHistoryPage />} />
               <Route path="/admin/admissions" element={<AdmitStudentPage />} />
               <Route path="/admin/join-requests" element={<JoinRequestsPage />} />
+              <Route path="/admin/messages" element={<MessagesPage />} />
               {/* <Route path="/admin/tuition" element={<TuitionOfficePage />} /> */}
               <Route path="/admin/announcements" element={<AnnouncementsPage />} />
             </Route>

@@ -1,0 +1,127 @@
+import { useState } from 'react';
+import { Check, RotateCcw, Phone, Mail } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { PageLoader } from '../components/layouts/PageLoader';
+import { PageHeader } from '../components/layouts/Page';
+import { useContactMessages, useSetMessageHandled, type MessageFilter } from '../hooks/useContactMessages';
+import { useT } from '../hooks/useT';
+
+const FILTERS: { id: MessageFilter; key: string }[] = [
+  { id: 'open', key: 'messagesOffice.filterOpen' },
+  { id: 'handled', key: 'messagesOffice.filterHandled' },
+  { id: 'all', key: 'messagesOffice.filterAll' },
+];
+
+export function MessagesPage() {
+  const t = useT();
+  const [filter, setFilter] = useState<MessageFilter>('open');
+  const list = useContactMessages(filter);
+  const setHandled = useSetMessageHandled();
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [error, setError] = useState('');
+  const rows = list.data ?? [];
+
+  function toggle(id: string, handled: boolean) {
+    setError('');
+    setBusyId(id);
+    void setHandled
+      .mutateAsync({ id, handled })
+      .catch(() => setError(t('messagesOffice.saveError')))
+      .finally(() => setBusyId(null));
+  }
+
+  return (
+    <div>
+      <PageHeader title={t('messagesOffice.title')} subtitle={t('messagesOffice.hint')} />
+
+      <div className="inline-flex rounded-full bg-slate-100 p-0.5 text-sm font-semibold" role="group">
+        {FILTERS.map((f) => (
+          <button
+            key={f.id}
+            type="button"
+            aria-pressed={filter === f.id}
+            className={`rounded-full px-3 py-1 ${filter === f.id ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}`}
+            onClick={() => setFilter(f.id)}
+          >
+            {t(f.key)}
+          </button>
+        ))}
+      </div>
+
+      {list.isLoading ? (
+        <div className="mt-6">
+          <PageLoader label={t('messagesOffice.loading')} />
+        </div>
+      ) : list.isError ? (
+        <p className="mt-6 text-sm text-red-600">{t('messagesOffice.loadError')}</p>
+      ) : rows.length === 0 ? (
+        <p className="mt-6 text-sm text-slate-500">
+          {filter === 'open' ? t('messagesOffice.emptyOpen') : t('messagesOffice.empty')}
+        </p>
+      ) : (
+        <ul className="mt-6 space-y-4">
+          {rows.map((row) => (
+            <li
+              key={row._id}
+              className={`rounded-2xl border bg-white p-5 ${row.handledAt ? 'border-slate-200 opacity-75' : 'border-slate-300'}`}
+            >
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="flex flex-wrap items-center gap-2 text-base font-semibold text-slate-900">
+                    {row.name}
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
+                        row.topic === 'alumni' ? 'bg-amber-100 text-amber-900' : 'bg-sky-100 text-sky-900'
+                      }`}
+                    >
+                      {row.topic === 'alumni' ? t('messagesOffice.topicAlumni') : t('messagesOffice.topicContact')}
+                    </span>
+                  </p>
+                  <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-600">
+                    <a href={`tel:${row.phone.replace(/\s+/g, '')}`} className="inline-flex items-center gap-1 hover:underline">
+                      <Phone className="size-3.5" aria-hidden />
+                      {row.phone}
+                    </a>
+                    {row.email ? (
+                      <a href={`mailto:${row.email}`} className="inline-flex items-center gap-1 break-all hover:underline">
+                        <Mail className="size-3.5" aria-hidden />
+                        {row.email}
+                      </a>
+                    ) : null}
+                  </p>
+                </div>
+                <div className="text-right text-xs text-slate-400">
+                  <p>{new Date(row.createdAt).toLocaleString()}</p>
+                  <p className="mt-0.5">{row.telegramSent ? t('messagesOffice.sentTelegram') : t('messagesOffice.notSentTelegram')}</p>
+                </div>
+              </div>
+              <p className="mt-3 whitespace-pre-wrap break-words text-sm text-slate-700">{row.message}</p>
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                {row.handledAt ? (
+                  <>
+                    <p className="text-xs text-slate-500">
+                      {t('messagesOffice.handledBy', {
+                        name: row.handledByName ?? '—',
+                        date: new Date(row.handledAt).toLocaleDateString(),
+                      })}
+                    </p>
+                    <Button type="button" variant="outline" size="sm" disabled={busyId === row._id} onClick={() => toggle(row._id, false)}>
+                      <RotateCcw />
+                      {t('messagesOffice.reopen')}
+                    </Button>
+                  </>
+                ) : (
+                  <Button type="button" size="sm" disabled={busyId === row._id} onClick={() => toggle(row._id, true)}>
+                    <Check />
+                    {t('messagesOffice.markHandled')}
+                  </Button>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      {error ? <p className="mt-4 text-sm text-red-600">{error}</p> : null}
+    </div>
+  );
+}
