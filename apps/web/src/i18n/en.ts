@@ -840,6 +840,9 @@ export const en = {
     tgTestSent: 'Test sent. Check the Telegram group.',
     tgTestFailed: 'The test did not go through.',
     badge: '{count} messages waiting for an answer',
+    export: 'Download all (Excel)',
+    exporting: 'Preparing…',
+    exportError: 'Could not download the messages. Try again.',
   },
   joinOffice: {
     title: 'Join requests',

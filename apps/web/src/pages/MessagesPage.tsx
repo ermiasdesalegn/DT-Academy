@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import axios from 'axios';
-import { Check, RotateCcw, Phone, Mail, Send } from 'lucide-react';
+import { Check, RotateCcw, Phone, Mail, Send, Download } from 'lucide-react';
+import type { IContactMessage } from '@dt-academy/types';
+import { api } from '../services/api';
+import { downloadText, messagesToCsv } from '../lib/messagesCsv';
 import { Button } from '@/components/ui/button';
 import { PageLoader } from '../components/layouts/PageLoader';
 import { PageHeader } from '../components/layouts/Page';
@@ -28,6 +31,21 @@ export function MessagesPage() {
   const [error, setError] = useState('');
   const rows = list.data ?? [];
 
+  const [exporting, setExporting] = useState(false);
+
+  function exportAll() {
+    setError('');
+    setExporting(true);
+    api
+      .get<{ messages: IContactMessage[] }>('/contact/messages', { params: { status: 'all' } })
+      .then(({ data }) => {
+        const day = new Date().toISOString().slice(0, 10);
+        downloadText(`dt-academy-messages-${day}.csv`, messagesToCsv(data.messages));
+      })
+      .catch(() => setError(t('messagesOffice.exportError')))
+      .finally(() => setExporting(false));
+  }
+
   function toggle(id: string, handled: boolean) {
     setError('');
     setBusyId(id);
@@ -42,6 +60,7 @@ export function MessagesPage() {
       <PageHeader title={t('messagesOffice.title')} subtitle={t('messagesOffice.hint')} />
       <TelegramPanel />
 
+      <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="inline-flex rounded-full bg-slate-100 p-0.5 text-sm font-semibold" role="group">
         {FILTERS.map((f) => (
           <button
@@ -54,6 +73,11 @@ export function MessagesPage() {
             {t(f.key)}
           </button>
         ))}
+      </div>
+        <Button type="button" size="sm" variant="outline" disabled={exporting} onClick={exportAll}>
+          <Download />
+          {exporting ? t('messagesOffice.exporting') : t('messagesOffice.export')}
+        </Button>
       </div>
 
       {list.isLoading ? (

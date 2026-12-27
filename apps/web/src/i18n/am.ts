@@ -841,6 +841,9 @@ export const am: Messages = {
     tgTestSent: 'ሙከራው ተልኳል። የቴሌግራም ቡድኑን ይመልከቱ።',
     tgTestFailed: 'ሙከራው አልተላከም።',
     badge: 'መልስ የሚጠብቁ {count} መልዕክቶች',
+    export: 'ሁሉንም አውርድ (Excel)',
+    exporting: 'በማዘጋጀት ላይ…',
+    exportError: 'መልዕክቶቹን ማውረድ አልተቻለም። እንደገና ይሞክሩ።',
   },
   joinOffice: {
     title: 'የመቀላቀል ጥያቄዎች',
