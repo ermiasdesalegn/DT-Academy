@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { ChevronDown, GraduationCap, LogOut } from 'lucide-react';
+import { ChevronDown, GraduationCap, KeyRound, LogOut } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 import { NAV, STAFF_NAV_GROUPS, type NavItem } from './nav';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { LanguageSwitch } from '../LanguageSwitch';
 import { useT } from '../../hooks/useT';
 import { useOpenMessageCount } from '../../hooks/useContactMessages';
+import { ChangePasswordDialog } from './ChangePasswordDialog';
 
 function linkClass(isActive: boolean) {
   return [
@@ -51,6 +52,7 @@ export function StaffLayout() {
   const groups = STAFF_NAV_GROUPS[user.role];
   const flat = NAV[user.role];
   const [profileOpen, setProfileOpen] = useState(false);
+  const [passwordOpen, setPasswordOpen] = useState(false);
   const profileRef = useRef<HTMLDivElement>(null);
   const initials = user.name
     .split(' ')
@@ -147,6 +149,18 @@ export function StaffLayout() {
                   type="button"
                   role="menuitem"
                   className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium hover:bg-slate-50"
+                  onClick={() => {
+                    setProfileOpen(false);
+                    setPasswordOpen(true);
+                  }}
+                >
+                  <KeyRound size={14} />
+                  {t('account.changePassword')}
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium hover:bg-slate-50"
                   onClick={signOut}
                 >
                   <LogOut size={14} />
@@ -156,6 +170,7 @@ export function StaffLayout() {
             ) : null}
           </div>
         </header>
+        <ChangePasswordDialog open={passwordOpen} onOpenChange={setPasswordOpen} />
         <main className="flex-1 px-6 py-6">
           <Suspense fallback={<div className="min-h-[50vh]" aria-busy="true" />}>
             <Outlet />
