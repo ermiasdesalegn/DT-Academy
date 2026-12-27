@@ -17,6 +17,10 @@ export const env = {
   resendApiKey: process.env.RESEND_API_KEY ?? '',
   contactTo: process.env.CONTACT_TO ?? '',
   contactFrom: process.env.CONTACT_FROM ?? '',
+  /** Bot that posts each Contact/Alumni message to the school's Telegram chat. */
+  telegramBotToken: process.env.TELEGRAM_BOT_TOKEN ?? '',
+  /** Chat, group or channel id the bot posts to (the bot must be a member). */
+  telegramChatId: process.env.TELEGRAM_CHAT_ID ?? '',
   telebirr: {
     baseUrl:
       process.env.TELEBIRR_BASE_URL ??
