@@ -195,3 +195,9 @@ export async function postTelegramTest(req: Request, res: Response): Promise<voi
   }
   res.json({ ok: true });
 }
+
+/** How many messages still wait for an answer, for the menu badge. */
+export async function countOpenContactMessages(_req: Request, res: Response): Promise<void> {
+  const open = await prisma.contactMessage.count({ where: { handledAt: null } });
+  res.json({ open });
+}
