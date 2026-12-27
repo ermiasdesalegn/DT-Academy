@@ -252,6 +252,11 @@ export const am: Messages = {
     faqLink: 'ወላጆች የሚጠይቋቸው ጥያቄዎች',
   },
   calendar: {
+    subscribeTitle: 'እነዚህን ቀናት በስልክዎ ላይ ያስቀምጡ',
+    subscribeBody: 'የትምህርት ቤቱን መቁጠሪያ አንድ ጊዜ ያክሉ። ትምህርት ቤቱ የሚጨምራቸው አዳዲስ ቀናት በራሳቸው በስልክዎ ላይ ይታያሉ።',
+    subscribeGoogle: 'ወደ Google Calendar ያክሉ (Android)',
+    subscribeApple: 'ወደ iPhone መቁጠሪያ ያክሉ',
+    subscribeFile: 'ወይም የመቁጠሪያ ፋይሉን ያውርዱ',
     eyebrow: 'የትምህርት ቤት የቀን መቁጠሪያ',
     title: 'ለቤተሰቦች አስፈላጊ ቀናት',
     intro: 'በዓላት፣ ፈተናዎች፣ የወላጆች ስብሰባዎችና የትምህርት ቤት ዝግጅቶች። የትምህርት ቤቱ ቢሮ ይህን የቀን መቁጠሪያ ዓመቱን ሙሉ ያዘምናል።',

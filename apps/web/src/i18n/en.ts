@@ -250,6 +250,11 @@ export const en = {
     faqLink: 'Questions parents ask',
   },
   calendar: {
+    subscribeTitle: 'Put these dates on your phone',
+    subscribeBody: 'Add the school calendar once. New dates the school adds then appear on your phone by themselves.',
+    subscribeGoogle: 'Add to Google Calendar (Android)',
+    subscribeApple: 'Add to iPhone calendar',
+    subscribeFile: 'Or download the calendar file',
     eyebrow: 'School calendar',
     title: 'Dates for families',
     intro: 'Holidays, exams, parent meetings and school events. The school office keeps this calendar up to date through the year.',
