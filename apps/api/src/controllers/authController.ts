@@ -96,4 +96,34 @@ export async function me(req: Request, res: Response): Promise<void> {
   res.json({ user: toAuthUser(user) });
 }
 
+/** Signed-in users change their own password, after confirming the current one. */
+export async function changeOwnPassword(req: Request, res: Response): Promise<void> {
+  if (!req.user) {
+    res.status(401).json({ message: 'Authentication required' });
+    return;
+  }
+  const body = (req.body ?? {}) as { currentPassword?: unknown; newPassword?: unknown };
+  const current = typeof body.currentPassword === 'string' ? body.currentPassword : '';
+  const next = typeof body.newPassword === 'string' ? body.newPassword.trim() : '';
+  if (next.length < 10) {
+    res.status(400).json({ message: 'Use at least 10 characters for the new password.' });
+    return;
+  }
+  const user = await prisma.user.findUnique({ where: { id: req.user.id } });
+  if (!user || !user.isActive) {
+    res.status(403).json({ message: 'Account is inactive' });
+    return;
+  }
+  if (!(await bcrypt.compare(current, user.passwordHash))) {
+    res.status(400).json({ message: 'Your current password is not right.' });
+    return;
+  }
+  if (await bcrypt.compare(next, user.passwordHash)) {
+    res.status(400).json({ message: 'Choose a password different from the current one.' });
+    return;
+  }
+  await prisma.user.update({ where: { id: user.id }, data: { passwordHash: await bcrypt.hash(next, 12) } });
+  res.json({ ok: true });
+}
+
 export { REGISTER_ALLOWED };

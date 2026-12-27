@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { login, me, register } from '../controllers/authController';
+import { changeOwnPassword, login, me, register } from '../controllers/authController';
 import { authMiddleware, requireRole } from '../middleware/auth';
 import { asyncHandler } from '../middleware/asyncHandler';
 
@@ -13,3 +13,4 @@ authRouter.post(
 );
 authRouter.post('/login', asyncHandler(login));
 authRouter.get('/me', authMiddleware, asyncHandler(me));
+authRouter.post('/change-password', authMiddleware, asyncHandler(changeOwnPassword));
