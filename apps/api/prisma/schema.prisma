@@ -85,6 +85,7 @@ model User {
   homerooms          Homeroom[]
   memorialsAuthored  SchoolMemorial[] @relation("MemorialAuthor")
   joinRequestsReviewed JoinRequest[]  @relation("JoinRequestReviewer")
+  contactMessagesHandled ContactMessage[] @relation("ContactMessageHandler")
   posts              Post[]
 }
 
@@ -316,6 +317,22 @@ enum JoinRequestStatus {
   PENDING
   APPROVED
   REJECTED
+}
+
+model ContactMessage {
+  id           String    @id @default(cuid())
+  name         String
+  phone        String
+  email        String?
+  message      String    @db.Text
+  topic        String    @default("contact")
+  telegramSent Boolean   @default(false)
+  handledAt    DateTime?
+  handledById  String?
+  handledBy    User?     @relation("ContactMessageHandler", fields: [handledById], references: [id], onDelete: SetNull)
+  createdAt    DateTime  @default(now())
+
+  @@index([handledAt, createdAt])
 }
 
 model JoinRequest {

@@ -93,6 +93,23 @@ export interface IApplyClassCourseTemplateRequest {
   academicYear: string;
 }
 
+/** A message sent from the public Contact or Alumni form, saved so none are lost. */
+export interface IContactMessage {
+  _id: string;
+  name: string;
+  phone: string;
+  email?: string;
+  message: string;
+  /** Which form it came from. */
+  topic: 'contact' | 'alumni';
+  /** True once the Telegram notice went through. */
+  telegramSent: boolean;
+  /** Set when a staff member marks it as dealt with. */
+  handledAt?: string;
+  handledByName?: string;
+  createdAt: string;
+}
+
 export interface IJoinRequest {
   _id: string;
   studentName: string;
