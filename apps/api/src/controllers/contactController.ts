@@ -46,9 +46,26 @@ function parseBody(body: unknown): ContactMessage | null {
   };
 }
 
+/** Forms send a hidden `website` field (always empty for people) and how long the form was open. */
+const MIN_FILL_MS = 2500;
+
+function looksLikeBot(body: unknown): boolean {
+  if (!body || typeof body !== 'object') return false;
+  const src = body as Record<string, unknown>;
+  if (typeof src.website === 'string' && src.website.trim() !== '') return true;
+  if (typeof src.elapsedMs === 'number' && Number.isFinite(src.elapsedMs) && src.elapsedMs < MIN_FILL_MS) return true;
+  return false;
+}
+
 export async function submitContact(req: Request, res: Response): Promise<void> {
   if (!allow(clientKey(req))) {
     res.status(429).json({ message: 'Too many messages. Wait a few minutes or call the office.' });
+    return;
+  }
+  if (looksLikeBot(req.body)) {
+    // Answer like a normal send, so bots learn nothing, but keep and forward nothing.
+    console.info('[contact] dropped a message that tripped the spam trap');
+    res.json({ ok: true });
     return;
   }
   const parsed = parseBody(req.body);
