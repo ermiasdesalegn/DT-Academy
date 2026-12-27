@@ -840,6 +840,7 @@ export const am: Messages = {
     tgSending: 'በመላክ ላይ…',
     tgTestSent: 'ሙከራው ተልኳል። የቴሌግራም ቡድኑን ይመልከቱ።',
     tgTestFailed: 'ሙከራው አልተላከም።',
+    badge: 'መልስ የሚጠብቁ {count} መልዕክቶች',
   },
   joinOffice: {
     title: 'የመቀላቀል ጥያቄዎች',

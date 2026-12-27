@@ -7,6 +7,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { LanguageSwitch } from '../LanguageSwitch';
 import { useT } from '../../hooks/useT';
+import { useOpenMessageCount } from '../../hooks/useContactMessages';
 
 function linkClass(isActive: boolean) {
   return [
@@ -23,7 +24,22 @@ function SideLink({ item }: { item: NavItem }) {
     <NavLink to={item.to} end={item.end} className={({ isActive }) => linkClass(isActive)}>
       <item.icon size={16} className="shrink-0 opacity-80" />
       {t(item.labelKey)}
+      {item.to === '/admin/messages' ? <MessageBadge /> : null}
     </NavLink>
+  );
+}
+
+function MessageBadge() {
+  const t = useT();
+  const { data } = useOpenMessageCount(true);
+  if (!data) return null;
+  return (
+    <span
+      className="ml-auto min-w-5 rounded-full bg-red-600 px-1.5 text-center text-[11px] font-semibold leading-5 text-white"
+      aria-label={t('messagesOffice.badge', { count: String(data) })}
+    >
+      {data > 99 ? '99+' : data}
+    </span>
   );
 }
 

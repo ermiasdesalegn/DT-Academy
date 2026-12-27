@@ -839,6 +839,7 @@ export const en = {
     tgSending: 'Sending…',
     tgTestSent: 'Test sent. Check the Telegram group.',
     tgTestFailed: 'The test did not go through.',
+    badge: '{count} messages waiting for an answer',
   },
   joinOffice: {
     title: 'Join requests',

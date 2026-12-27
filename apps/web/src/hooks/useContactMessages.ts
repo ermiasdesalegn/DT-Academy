@@ -4,6 +4,17 @@ import { api } from '../services/api';
 
 export type MessageFilter = 'open' | 'handled' | 'all';
 
+/** Unanswered messages, for the menu badge. Only call for office roles. */
+export function useOpenMessageCount(enabled: boolean) {
+  return useQuery({
+    queryKey: ['contact-messages', 'count'],
+    queryFn: async () => (await api.get<{ open: number }>('/contact/messages/count')).data.open,
+    enabled,
+    refetchInterval: 2 * 60_000,
+    staleTime: 60_000,
+  });
+}
+
 export function useContactMessages(status: MessageFilter) {
   return useQuery({
     queryKey: ['contact-messages', status],
