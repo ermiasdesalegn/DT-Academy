@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { useSpamTrap } from '../../components/site/SpamTrap';
 import axios from 'axios';
 import type { IAlumniStory } from '@dt-academy/types';
 import { BookOpen, CheckCircle2, Megaphone, PenLine, Quote, Send } from 'lucide-react';
@@ -78,6 +79,7 @@ function StoryCard({ story, index }: { story: IAlumniStory; index: number }) {
 
 function ReconnectForm() {
   const t = useT();
+  const spam = useSpamTrap();
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -94,8 +96,9 @@ function ReconnectForm() {
     setInterests((list) => (list.includes(i) ? list.filter((x) => x !== i) : [...list, i]));
   }
 
-  async function onSubmit(e: FormEvent) {
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const trap = spam.payload(e);
     setError('');
     setBusy(true);
     // The office inbox gets the details in English, whatever language the visitor used.
@@ -110,6 +113,7 @@ function ReconnectForm() {
     ].filter(Boolean);
     try {
       await api.post('/contact', {
+        ...trap,
         topic: 'alumni',
         name: name.trim(),
         phone: phone.trim(),
@@ -141,6 +145,7 @@ function ReconnectForm() {
 
   return (
     <form className="mt-8 space-y-5" onSubmit={onSubmit}>
+      {spam.field}
       <div className="grid gap-5 sm:grid-cols-2">
         <label className={fieldLabel}>
           {t('alumni.name')}

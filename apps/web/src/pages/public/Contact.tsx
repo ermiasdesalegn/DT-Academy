@@ -1,4 +1,5 @@
 import { DEFAULT_SITE_CONTENT } from '@dt-academy/types';
+import { useSpamTrap } from '../../components/site/SpamTrap';
 import { useState, type FormEvent } from 'react';
 import axios from 'axios';
 import { CheckCircle2, Clock, MapPin, Phone, Send } from 'lucide-react';
@@ -12,6 +13,7 @@ import { cn } from '../../lib/utils';
 export function ContactPage() {
   const t = useT();
   const { hours } = useFormat();
+  const spam = useSpamTrap();
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -23,12 +25,14 @@ export function ContactPage() {
   const tel = `tel:${site.phone.replace(/[^\d+]/g, '')}`;
   const mapSrc = `https://maps.google.com/maps?q=${encodeURIComponent(`${site.schoolName}, ${site.city}, ${site.country}`)}&z=14&output=embed`;
 
-  async function onSubmit(e: FormEvent) {
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const trap = spam.payload(e);
     setError('');
     setBusy(true);
     try {
       await api.post('/contact', {
+        ...trap,
         name: name.trim(),
         phone: phone.trim(),
         message: message.trim(),
@@ -92,6 +96,7 @@ export function ContactPage() {
             </div>
           ) : (
             <form className="mt-8 space-y-5" onSubmit={onSubmit}>
+              {spam.field}
               <div className="grid gap-5 sm:grid-cols-2">
                 <label className={fieldLabel}>
                   {t('contact.name')}

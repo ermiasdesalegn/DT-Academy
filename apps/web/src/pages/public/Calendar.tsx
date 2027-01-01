@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { SCHOOL_EVENT_KINDS, type ISchoolEvent, type SchoolEventKind } from '@dt-academy/types';
-import { CalendarX2, Info, Phone, Send } from 'lucide-react';
+import { CalendarX2, Info, Phone, Send, CalendarPlus } from 'lucide-react';
 import { btn, PageHero } from '../../components/site/kit';
 import { EventRow, telHref } from '../../components/site/extras';
 import { useLocalizedSite } from '../../hooks/useLocalizedSite';
@@ -119,6 +119,7 @@ export function CalendarPage() {
             <Info size={18} className="mt-0.5 shrink-0 text-school-sky" />
             {t('calendar.calendarNote')}
           </p>
+          <SubscribeCard />
           {telegram ? (
             <div className="rounded-[2rem] bg-[#229ED9] p-6 text-white">
               <Send size={28} />
@@ -139,6 +140,30 @@ export function CalendarPage() {
           </div>
         </aside>
       </section>
+    </div>
+  );
+}
+
+/** Lets parents put the school calendar on their phone; new dates then appear by themselves. */
+function SubscribeCard() {
+  const t = useT();
+  const feed = typeof window === 'undefined' ? '/calendar.ics' : `${window.location.origin}/calendar.ics`;
+  const webcal = feed.replace(/^https?:/, 'webcal:');
+  const google = `https://calendar.google.com/calendar/render?cid=${encodeURIComponent(webcal)}`;
+  return (
+    <div className="rounded-[2rem] bg-white p-6 ring-1 ring-school-ink/10">
+      <CalendarPlus size={28} className="text-school-leaf" />
+      <h2 className="font-display mt-3 text-xl font-semibold text-school-ink">{t('calendar.subscribeTitle')}</h2>
+      <p className="mt-2 text-sm text-school-ink/75">{t('calendar.subscribeBody')}</p>
+      <a href={google} target="_blank" rel="noreferrer" className={cn(btn.sun, 'mt-5 w-full')}>
+        {t('calendar.subscribeGoogle')}
+      </a>
+      <a href={webcal} className={cn(btn.light, 'mt-3 w-full ring-1 ring-school-ink/10')}>
+        {t('calendar.subscribeApple')}
+      </a>
+      <a href="/calendar.ics" download className="mt-3 block text-center text-sm font-semibold text-school-ink/70 underline">
+        {t('calendar.subscribeFile')}
+      </a>
     </div>
   );
 }

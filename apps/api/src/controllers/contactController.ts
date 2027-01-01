@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import type { IContactMessage } from '@dt-academy/types';
 import { isEmailConfigured, sendContactEmail, type ContactMessage } from '../lib/mail';
 import { prisma } from '../lib/prisma';
-import { isTelegramConfigured, sendContactTelegram } from '../lib/telegram';
+import { isTelegramConfigured, sendContactTelegram, sendTelegramTest, telegramStatus } from '../lib/telegram';
 
 const WINDOW_MS = 15 * 60 * 1000;
 const MAX_PER_WINDOW = 5;
@@ -46,9 +46,26 @@ function parseBody(body: unknown): ContactMessage | null {
   };
 }
 
+/** Forms send a hidden `website` field (always empty for people) and how long the form was open. */
+const MIN_FILL_MS = 2500;
+
+function looksLikeBot(body: unknown): boolean {
+  if (!body || typeof body !== 'object') return false;
+  const src = body as Record<string, unknown>;
+  if (typeof src.website === 'string' && src.website.trim() !== '') return true;
+  if (typeof src.elapsedMs === 'number' && Number.isFinite(src.elapsedMs) && src.elapsedMs < MIN_FILL_MS) return true;
+  return false;
+}
+
 export async function submitContact(req: Request, res: Response): Promise<void> {
   if (!allow(clientKey(req))) {
     res.status(429).json({ message: 'Too many messages. Wait a few minutes or call the office.' });
+    return;
+  }
+  if (looksLikeBot(req.body)) {
+    // Answer like a normal send, so bots learn nothing, but keep and forward nothing.
+    console.info('[contact] dropped a message that tripped the spam trap');
+    res.json({ ok: true });
     return;
   }
   const parsed = parseBody(req.body);
@@ -140,7 +157,8 @@ export async function listContactMessages(req: Request, res: Response): Promise<
   const rows = await prisma.contactMessage.findMany({
     where: status === 'all' ? undefined : { handledAt: status === 'open' ? null : { not: null } },
     orderBy: { createdAt: 'desc' },
-    take: 200,
+    // The full list is used for the Excel download, so allow more there.
+    take: status === 'all' ? 2000 : 200,
     include: { handledBy: { select: { name: true } } },
   });
   res.json({ messages: rows.map(mapMessage) });
@@ -161,4 +179,26 @@ export async function setContactMessageHandled(req: Request, res: Response): Pro
     include: { handledBy: { select: { name: true } } },
   });
   res.json({ message: mapMessage(row) });
+}
+
+/** Whether Telegram is set up and the bot can reach the chat. Posts nothing. */
+export async function getTelegramStatus(_req: Request, res: Response): Promise<void> {
+  res.json(await telegramStatus());
+}
+
+/** Send one test line to the Telegram chat, so staff can see it works. */
+export async function postTelegramTest(req: Request, res: Response): Promise<void> {
+  const user = req.user ? await prisma.user.findUnique({ where: { id: req.user.id }, select: { name: true } }) : null;
+  const r = await sendTelegramTest(user?.name || 'a staff member');
+  if (!r.ok) {
+    res.status(502).json({ message: r.problem || 'Telegram did not accept the message.' });
+    return;
+  }
+  res.json({ ok: true });
+}
+
+/** How many messages still wait for an answer, for the menu badge. */
+export async function countOpenContactMessages(_req: Request, res: Response): Promise<void> {
+  const open = await prisma.contactMessage.count({ where: { handledAt: null } });
+  res.json({ open });
 }
